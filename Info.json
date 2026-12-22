@@ -1,0 +1,11 @@
+{
+  "Id": "AutoLevelUpPro",
+  "DisplayName": "Auto Level-Up & Smart Auto-Equip (自动加点与一键分装)",
+  "Author": "Miyaz",
+  "Version": "1.0.0",
+  "ManagerVersion": "0.27.0",
+  "Requirements": [],
+  "AssemblyName": "AutoLevelUpPro.dll",
+  "EntryMethod": "AutoLevelUpPro.Main.Load",
+  "HomePage": "https://github.com/April142521/WOTR-AutoLevelUpPro"
+}

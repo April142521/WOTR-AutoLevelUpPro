@@ -1,0 +1,285 @@
+{
+  "Version": "0.9.0",
+  "Profiles": {
+    "seelah_a_crpgbro": {
+      "RolePriority": 95,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "OneHandShield",
+      "WeaponCategories": ["Scimitar", "Longsword", "Battleaxe"],
+      "StatWeights": { "Strength": 10, "Charisma": 9, "Constitution": 6, "Dexterity": 3, "Wisdom": 2 },
+      "DesiredTags": ["SMITE_BONUS", "MOUNTED", "MELEE_AB", "AURA_ALLY", "CRIT_RANGE", "BANE_DEMON", "HOLY_AXIOMATIC", "IMMUNE_MIND", "MORALE_DOUBLE"]
+    },
+    "seelah_b_aaathl": {
+      "RolePriority": 98,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "OneHandShield",
+      "WeaponCategories": ["Scimitar", "Longsword", "SpikedHeavyShield"],
+      "StatWeights": { "Charisma": 10, "Strength": 9, "Constitution": 7, "Dexterity": 5, "Wisdom": 2 },
+      "DesiredTags": ["SMITE_BONUS", "SHIELD_BASH", "MELEE_AB", "AURA_ALLY", "MITHRAL", "IMMUNE_CRIT", "IMMUNE_MIND", "DR", "MORALE_DOUBLE"]
+    },
+    "camellia_a_crpgbro": {
+      "RolePriority": 88,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "OneHandShield",
+      "WeaponCategories": ["Rapier"],
+      "StatWeights": { "Dexterity": 10, "Wisdom": 7, "Constitution": 5, "Strength": 3 },
+      "DesiredTags": ["MELEE_AB", "HEX_DC", "MITHRAL", "CRIT_RANGE", "AGILE", "CONCEALMENT", "IMMUNE_MIND"]
+    },
+    "camellia_b_aaathl": {
+      "RolePriority": 92,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "OneHandShield",
+      "WeaponCategories": ["Rapier", "Estoc", "DuelingSword"],
+      "StatWeights": { "Dexterity": 10, "Wisdom": 8, "Constitution": 6 },
+      "DesiredTags": ["MELEE_AB", "HEX_DC", "CRIT_RANGE", "AGILE", "MONK_ROBE", "CONCEALMENT", "IMMUNE_MIND"]
+    },
+    "lann_a_crpgbro": {
+      "RolePriority": 90,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "Archery",
+      "WeaponCategories": ["Longbow", "Shortbow"],
+      "StatWeights": { "Dexterity": 10, "Wisdom": 9, "Strength": 7, "Constitution": 4 },
+      "DesiredTags": ["RANGED_AB", "CRIT_RANGE", "BANE_DEMON", "HOLY_AXIOMATIC", "MONK_ROBE", "INITIATIVE", "MORALE_DOUBLE"]
+    },
+    "lann_b_aaathl": {
+      "RolePriority": 94,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Glaive", "Fauchard", "Bardiche", "Falchion", "Greataxe"],
+      "StatWeights": { "Strength": 10, "Dexterity": 8, "Wisdom": 7, "Constitution": 5 },
+      "DesiredTags": ["MELEE_AB", "WEAPON_TRAINING", "RAGE_BONUS", "CRIT_RANGE", "MONK_ROBE", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "wenduag_a_crpgbro": {
+      "RolePriority": 94,
+      "ArmorMode": "Light",
+      "WeaponStyle": "ThrowingDual",
+      "WeaponCategories": ["ThrowingAxe", "Dart", "Javelin"],
+      "StatWeights": { "Dexterity": 10, "Strength": 8, "Constitution": 5, "Wisdom": 3 },
+      "DesiredTags": ["THROWING", "RANGED_AB", "TWF_BONUS", "SNEAK_ATTACK", "STUDIED_TARGET", "CRIT_RANGE", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "wenduag_b_aaathl": {
+      "RolePriority": 94,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "ThrowingDual",
+      "WeaponCategories": ["ThrowingAxe", "Longbow"],
+      "StatWeights": { "Dexterity": 10, "Strength": 8, "Wisdom": 7, "Constitution": 5 },
+      "DesiredTags": ["THROWING", "RANGED_AB", "TWF_BONUS", "RAGE_BONUS", "WEAPON_TRAINING", "MONK_ROBE", "CRIT_RANGE", "MORALE_DOUBLE"]
+    },
+    "woljif_a_crpgbro": {
+      "RolePriority": 88,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["Dagger", "Kukri", "Shortsword"],
+      "StatWeights": { "Dexterity": 10, "Intelligence": 7, "Constitution": 5, "Strength": 3 },
+      "DesiredTags": ["TWF_BONUS", "SNEAK_ATTACK", "MELEE_AB", "CRIT_RANGE", "AGILE", "INITIATIVE"]
+    },
+    "woljif_b_aaathl": {
+      "RolePriority": 90,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["SawtoothSabre", "Kukri", "Dagger"],
+      "StatWeights": { "Dexterity": 10, "Intelligence": 7, "Constitution": 6, "Wisdom": 3 },
+      "DesiredTags": ["TWF_BONUS", "SNEAK_ATTACK", "MELEE_AB", "CRIT_RANGE", "AGILE", "INITIATIVE", "MORALE_DOUBLE"]
+    },
+    "ember_a_crpgbro": {
+      "RolePriority": 92,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff"],
+      "StatWeights": { "Charisma": 10, "Dexterity": 7, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["FIRE_DMG", "RAY_DMG", "DC_ENCHANTMENT", "DC_EVOCATION", "DC_ALL", "HEX_DC", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "EXTRA_SPELL", "INITIATIVE"]
+    },
+    "ember_b_aaathl": {
+      "RolePriority": 92,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff"],
+      "StatWeights": { "Charisma": 10, "Dexterity": 7, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["FIRE_DMG", "RAY_DMG", "DC_EVOCATION", "DC_ENCHANTMENT", "DC_ALL", "HEX_DC", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "EXTRA_SPELL", "INITIATIVE"]
+    },
+    "nenio_a_crpgbro": {
+      "RolePriority": 94,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff"],
+      "StatWeights": { "Intelligence": 10, "Dexterity": 6, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["DC_ILLUSION", "DC_CONJURATION", "DC_ALL", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "INITIATIVE", "IMMUNE_MIND"]
+    },
+    "nenio_b_aaathl": {
+      "RolePriority": 94,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff"],
+      "StatWeights": { "Intelligence": 10, "Dexterity": 6, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["DC_ILLUSION", "DC_CONJURATION", "DC_EVOCATION", "DC_ALL", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "INITIATIVE", "IMMUNE_MIND"]
+    },
+    "daeran_a_crpgbro": {
+      "RolePriority": 86,
+      "ArmorMode": "Light",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff", "LightCrossbow"],
+      "StatWeights": { "Charisma": 10, "Dexterity": 6, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["FIRE_DMG", "RAY_DMG", "DC_EVOCATION", "DC_ALL", "CHANNEL_ENERGY", "EXTRA_SPELL", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "AURA_ALLY", "INITIATIVE"]
+    },
+    "daeran_b_aaathl": {
+      "RolePriority": 86,
+      "ArmorMode": "Light",
+      "WeaponStyle": "CasterStaff",
+      "WeaponCategories": ["Quarterstaff", "LightCrossbow"],
+      "StatWeights": { "Charisma": 10, "Dexterity": 6, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["FIRE_DMG", "RAY_DMG", "DC_EVOCATION", "DC_ENCHANTMENT", "DC_ALL", "CHANNEL_ENERGY", "EXTRA_SPELL", "SPELL_PEN", "CASTER_LEVEL", "CASTER_STAFF", "AURA_ALLY", "INITIATIVE"]
+    },
+    "sosiel_a_crpgbro": {
+      "RolePriority": 85,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Glaive", "Fauchard", "Bardiche"],
+      "StatWeights": { "Wisdom": 10, "Strength": 7, "Constitution": 5, "Charisma": 5 },
+      "DesiredTags": ["CHANNEL_ENERGY", "AURA_ALLY", "MOUNTED", "MELEE_AB", "MITHRAL", "SPELL_PEN", "INITIATIVE"]
+    },
+    "sosiel_b_aaathl": {
+      "RolePriority": 85,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Glaive", "Fauchard", "Bardiche"],
+      "StatWeights": { "Wisdom": 10, "Strength": 7, "Constitution": 5, "Charisma": 5 },
+      "DesiredTags": ["CHANNEL_ENERGY", "AURA_ALLY", "MELEE_AB", "MITHRAL", "INITIATIVE"]
+    },
+    "regill_a_crpgbro": {
+      "RolePriority": 93,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["HookedHammer"],
+      "StatWeights": { "Dexterity": 10, "Strength": 6, "Constitution": 5, "Charisma": 4 },
+      "DesiredTags": ["TWF_BONUS", "WEAPON_TRAINING", "MOUNTED", "CHARGE_DMG", "MELEE_AB", "MITHRAL", "CRIT_RANGE", "HOLY_AXIOMATIC", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "regill_b_aaathl": {
+      "RolePriority": 93,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["HookedHammer"],
+      "StatWeights": { "Dexterity": 10, "Strength": 6, "Constitution": 5, "Wisdom": 5, "Charisma": 4 },
+      "DesiredTags": ["TWF_BONUS", "WEAPON_TRAINING", "RAGE_BONUS", "MELEE_AB", "MONK_ROBE", "CRIT_RANGE", "HOLY_AXIOMATIC", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "arueshalae_a_crpgbro": {
+      "RolePriority": 94,
+      "ArmorMode": "Light",
+      "WeaponStyle": "Archery",
+      "WeaponCategories": ["Longbow", "Shortbow"],
+      "StatWeights": { "Dexterity": 10, "Strength": 7, "Charisma": 5, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["RANGED_AB", "FAVORED_ENEMY", "CRIT_RANGE", "BANE_DEMON", "HOLY_AXIOMATIC", "INITIATIVE", "MORALE_DOUBLE"]
+    },
+    "arueshalae_b_aaathl": {
+      "RolePriority": 94,
+      "ArmorMode": "Light",
+      "WeaponStyle": "Archery",
+      "WeaponCategories": ["Longbow", "Shortbow"],
+      "StatWeights": { "Dexterity": 10, "Strength": 7, "Charisma": 5, "Constitution": 4, "Wisdom": 3 },
+      "DesiredTags": ["RANGED_AB", "FAVORED_ENEMY", "CRIT_RANGE", "BANE_DEMON", "HOLY_AXIOMATIC", "INITIATIVE", "MORALE_DOUBLE"]
+    },
+    "greybor_a_crpgbro": {
+      "RolePriority": 90,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["Kukri", "Handaxe", "DwarvenWaraxe"],
+      "StatWeights": { "Strength": 10, "Dexterity": 7, "Constitution": 6 },
+      "DesiredTags": ["TWF_BONUS", "WEAPON_TRAINING", "SNEAK_ATTACK", "STUDIED_TARGET", "MELEE_AB", "MITHRAL", "CRIT_RANGE", "MORALE_DOUBLE"]
+    },
+    "greybor_b_aaathl": {
+      "RolePriority": 90,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["Handaxe", "Kukri", "DwarvenWaraxe", "Battleaxe"],
+      "StatWeights": { "Strength": 10, "Dexterity": 7, "Constitution": 6 },
+      "DesiredTags": ["TWF_BONUS", "WEAPON_TRAINING", "SNEAK_ATTACK", "STUDIED_TARGET", "RAGE_BONUS", "MELEE_AB", "MITHRAL", "CRIT_RANGE", "MORALE_DOUBLE"]
+    },
+    "ulbrig_a_crpgbro": {
+      "RolePriority": 93,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "Natural",
+      "WeaponCategories": ["Claw", "Bite"],
+      "StatWeights": { "Strength": 10, "Wisdom": 8, "Dexterity": 6, "Constitution": 6 },
+      "DesiredTags": ["NATURAL_ATTACK", "CHARGE_DMG", "MELEE_AB", "CRIT_RANGE", "MONK_ROBE", "MORALE_DOUBLE"]
+    },
+    "ulbrig_b_aaathl": {
+      "RolePriority": 93,
+      "ArmorMode": "Unarmored",
+      "WeaponStyle": "Natural",
+      "WeaponCategories": ["Claw", "Bite"],
+      "StatWeights": { "Strength": 10, "Wisdom": 8, "Dexterity": 6, "Constitution": 6 },
+      "DesiredTags": ["NATURAL_ATTACK", "CHARGE_DMG", "RAGE_BONUS", "WEAPON_TRAINING", "MELEE_AB", "CRIT_RANGE", "MONK_ROBE", "MORALE_DOUBLE"]
+    },
+    "trever_a_classic": {
+      "RolePriority": 84,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Falchion", "Greatsword", "Greataxe"],
+      "StatWeights": { "Strength": 10, "Constitution": 7, "Dexterity": 4 },
+      "DesiredTags": ["MELEE_AB", "RAGE_BONUS", "WEAPON_TRAINING", "CRIT_RANGE", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "trever_b_aaathl": {
+      "RolePriority": 84,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Falchion", "Greatsword", "Greataxe"],
+      "StatWeights": { "Strength": 10, "Constitution": 7, "Dexterity": 4 },
+      "DesiredTags": ["MELEE_AB", "RAGE_BONUS", "WEAPON_TRAINING", "CRIT_RANGE", "BANE_DEMON", "MORALE_DOUBLE"]
+    },
+    "staunton_a_crpgbro": {
+      "RolePriority": 82,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Glaive", "Bardiche", "Fauchard"],
+      "StatWeights": { "Strength": 10, "Wisdom": 7, "Charisma": 6 },
+      "DesiredTags": ["MELEE_AB", "CRIT_RANGE", "BANE_DEMON"]
+    },
+    "delamere_a_crpgbro": {
+      "RolePriority": 86,
+      "ArmorMode": "Light",
+      "WeaponStyle": "Archery",
+      "WeaponCategories": ["Longbow", "Shortbow"],
+      "StatWeights": { "Dexterity": 10, "Strength": 7, "Charisma": 5 },
+      "DesiredTags": ["RANGED_AB", "SNEAK_ATTACK", "STUDIED_TARGET", "CRIT_RANGE", "BANE_DEMON"]
+    },
+    "ciar_a_crpgbro": {
+      "RolePriority": 84,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "TwoHanded",
+      "WeaponCategories": ["Longspear", "Glaive", "Fauchard"],
+      "StatWeights": { "Strength": 10, "Charisma": 7, "Dexterity": 4 },
+      "DesiredTags": ["MOUNTED", "CHARGE_DMG", "MELEE_AB", "CRIT_RANGE"]
+    },
+    "kestoglyr_a_crpgbro": {
+      "RolePriority": 88,
+      "ArmorMode": "Medium",
+      "WeaponStyle": "DualWield",
+      "WeaponCategories": ["Scimitar", "Kukri"],
+      "StatWeights": { "Dexterity": 10, "Strength": 8, "Charisma": 6 },
+      "DesiredTags": ["TWF_BONUS", "WEAPON_TRAINING", "MELEE_AB", "MITHRAL", "CRIT_RANGE"]
+    },
+    "galfrey_a_crpgbro": {
+      "RolePriority": 86,
+      "ArmorMode": "Heavy",
+      "WeaponStyle": "OneHandShield",
+      "WeaponCategories": ["Longsword", "Scimitar"],
+      "StatWeights": { "Strength": 10, "Charisma": 9, "Constitution": 6 },
+      "DesiredTags": ["SMITE_BONUS", "MELEE_AB", "AURA_ALLY", "HOLY_AXIOMATIC"]
+    },
+    "pet_dps_bully": {
+      "RolePriority": 65,
+      "ArmorMode": "Barding",
+      "WeaponStyle": "Natural",
+      "WeaponCategories": ["Bite", "Claw"],
+      "StatWeights": { "Strength": 10, "Dexterity": 7, "Constitution": 6 },
+      "DesiredTags": ["NATURAL_ATTACK", "BARDING", "MELEE_AB", "CRIT_RANGE", "DR"]
+    },
+    "pet_tank_bulwark": {
+      "RolePriority": 72,
+      "ArmorMode": "Barding",
+      "WeaponStyle": "Natural",
+      "WeaponCategories": ["Bite", "Hoof", "Claw"],
+      "StatWeights": { "Dexterity": 10, "Strength": 7, "Constitution": 8 },
+      "DesiredTags": ["NATURAL_ATTACK", "BARDING", "AC_DODGE", "DR", "IMMUNE_CRIT", "IMMUNE_MIND"]
+    }
+  }
+}

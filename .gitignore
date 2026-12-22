@@ -1,0 +1,8 @@
+dist/
+dist_stage/
+build.rsp
+Settings.json
+Builds/AutoLevelUpPro_*.txt
+Builds/imported_builds.json
+*.dll
+*.cache

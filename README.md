@@ -5,6 +5,7 @@
 **Smart Auto Level-Up (Lv.1–20 + Mythic Ranks 1–10 + Spellbooks + Animal Companions + Silent Respec) & PF1e Global Smart Auto-Equip Engine** for *Pathfinder: Wrath of the Righteous* (Unity Mod Manager + Harmony).
 
 - **Author / 作者**: Miyaz (GitHub: `April142521` / Nexus: `142521asd`)
+- **Nexus Mods / N 网发布页**: https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1328
 - **Game Version / 适配版本**: WOTR `v2.6+` / `v2.7.0x` (Base Game + DLC1–DLC6)
 - **UI & Locale / 界面与多语言**: Full Bilingual UI (`Auto` / `中文` / `English`), 100% Blueprint GUID-indexed — works identically on every game language client.
 

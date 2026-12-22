@@ -16,7 +16,7 @@
 - **Artwork**: `d:\gemini\media\autoleveluppro-pathfinder\` (`wotr_cover_1920x1080.jpg`, `wotr_banner_1300x372.jpg`)
 - **Offline Reference Data**: `d:\gemini\refs\pathfinder-wotr\` (`cRPG_Bro_Companion_Builds.xlsx`, `cRPG_Bro_MC_Builds.xlsx`, `aaathl-guide\Wotr\Wotr-BD-Tm8\`, `Wotr-Buff.md`, `Wotr-Bug-Statistics.md`)
 - **GitHub Repo**: `https://github.com/April142521/WOTR-AutoLevelUpPro` (account `April142521`)
-- **Nexus Account**: `142521asd`
+- **Nexus Mods Page**: `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1328` (account `142521asd`, title: `AutoLevelUpPro - Auto Level-Up and Auto-Equip (DLC1-DLC6)`)
 
 ## 2. Build & Publish Toolchain Rules (CRITICAL)
 1. **Compiler (`C# 5 ONLY`)**: `d:\gemini\mods\pathfinder-wotr\AutoLevelUpPro\build.ps1` compiles `src\*.cs` with `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe`.

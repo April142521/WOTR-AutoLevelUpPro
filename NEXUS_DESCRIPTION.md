@@ -3,7 +3,7 @@
 > Ready to copy-paste directly into Nexus Mods (`142521asd`).
 > Cover image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_cover_1920x1080.jpg`
 > Banner image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_banner_1300x372.jpg`
-> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.1.0.zip`
+> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.1.1.zip`
 
 ---
 
@@ -55,7 +55,7 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
   [list]
   [*][b]Arcane Spell Failure (ASF > 0) Hard Gate[/b]: Pure arcane casters never get encumbered by spell-failing armor or shields (properly recognizes Bard/Skald/Magus/Bloodrager/Signifer/Mithral/0% ASF Haramaki).
   [*][b]Pyjama Tank vs. Armor Focus[/b]: Monk / Scaled Fist / Instinctual Warrior / Shifter / Sword Saint stay strictly unarmored; [i]Armor Focus + Mythic Armor Focus[/i] builds keep wearing armor (and properly score Mithral Heavy Armor as Medium!).
-  [*][b]Weapon Synergy[/b]: Respects [i]Weapon Focus, Improved Critical, Weapon Training[/i] (+ Gloves of Dueling / Fencer's Gift), [i]Weapon Finesse, Two-Weapon Fighting[/i] light offhands & Gnome Hooked Hammer double weapons, [i]Shield Bash[/i], Archery/Throwing Axes, Caster Staves, and Ulbrig natural-weapon safety.
+  [*][b]Weapon Synergy & Weapon Focus Plus Soft Compatibility (v1.1.1)[/b]: Respects [i]Weapon Focus, Improved Critical, Weapon Training[/i] (+ Gloves of Dueling / Fencer's Gift), [i]Weapon Finesse, Two-Weapon Fighting[/i] light offhands & Gnome Hooked Hammer double weapons, [i]Shield Bash[/i], Archery/Throwing Axes, Caster Staves, and Ulbrig natural-weapon safety. Automatically detects [b]Weapon Focus Plus[/b] (or toggleable manually via Auto / On / Off) and scores weapon synergy across the base game's native Fighter Weapon Groups ([i]no third-party code or assets included[/i]).
   [*][b]Pet & Barding Isolation[/b]: Barding only goes to proficient Animal Companions; skips polymorphed units, disabled slots, QuickSlots, non-removable, and unidentified items.
   [*][b]Known Bug-Item Avoidance[/b]: Offline database of 3,535 Base + DLC1–6 items automatically avoids broken/self-damaging traps (e.g., broken [i]Zaoris's Beauty[/i] ring, [i]Cloak of Blood Scent[/i] on Instinctual Warriors, self-burning gloves).
   [*][b]ToyBox "Ignore Restrictions" Immunity[/b]: Explicitly verifies all 7 EquipmentRestriction components & proficiencies before equipping.
@@ -68,7 +68,7 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
 [size=4][b]Installation & Usage[/b][/size]
 [list=1]
 [*]Install [url=https://www.nexusmods.com/site/mods/21]Unity Mod Manager (UMM)[/url] for Pathfinder: Wrath of the Righteous.
-[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.1.0.zip[/code] into UMM's [b]Mods[/b] tab.
+[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.1.1.zip[/code] into UMM's [b]Mods[/b] tab.
 [*]Launch the game and press [b]Ctrl + F10[/b] to open the AutoLevelUpPro menu (auto-detects English / 简体中文, or switch manually at the top right).
 [*]All build & gear JSON files in [code]Builds/[/code] are human-editable and hot-reloadable in-game!
 [/list]

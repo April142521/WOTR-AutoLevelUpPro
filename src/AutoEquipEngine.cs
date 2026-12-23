@@ -26,6 +26,7 @@ using Kingmaker.UnitLogic;
 using Kingmaker.UnitLogic.Alignments;
 using Kingmaker.UnitLogic.Parts;
 using Newtonsoft.Json;
+using UnityModManagerNet;
 
 namespace AutoLevelUpPro
 {
@@ -170,6 +171,8 @@ namespace AutoLevelUpPro
             public int ChaMod;
             public HashSet<WeaponCategory> FocusedWeapons = new HashSet<WeaponCategory>();
             public HashSet<WeaponCategory> PreferredCategories = new HashSet<WeaponCategory>();
+            public WeaponFighterGroupFlags FocusedWeaponGroups = WeaponFighterGroupFlags.None;
+            public WeaponFighterGroupFlags PreferredWeaponGroups = WeaponFighterGroupFlags.None;
             public HashSet<SpellSchool> FocusedSchools = new HashSet<SpellSchool>();
             public Dictionary<StatType, float> StatWeights = new Dictionary<StatType, float>();
             public HashSet<string> DesiredTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -199,6 +202,130 @@ namespace AutoLevelUpPro
         public static string LastLoadStatus { get; private set; }
         public static List<string> RecentLogs { get { return _recentLogs; } }
         public static bool CanUndo { get { return _lastUndoSnapshot != null && _lastUndoSnapshot.Count > 0; } }
+
+        private static readonly Dictionary<WeaponCategory, WeaponFighterGroupFlags> NativeCategoryFighterGroups =
+            new Dictionary<WeaponCategory, WeaponFighterGroupFlags>
+            {
+                { WeaponCategory.Bardiche, WeaponFighterGroupFlags.Axes | WeaponFighterGroupFlags.Polearms },
+                { WeaponCategory.BastardSword, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Battleaxe, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.Bite, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Bomb, WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Claw, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Club, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.Dagger, WeaponFighterGroupFlags.BladesLight | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Dart, WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.DoubleAxe, WeaponFighterGroupFlags.Axes | WeaponFighterGroupFlags.Double },
+                { WeaponCategory.DoubleSword, WeaponFighterGroupFlags.BladesHeavy | WeaponFighterGroupFlags.Double },
+                { WeaponCategory.DuelingSword, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.DwarvenWaraxe, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.EarthBreaker, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.ElvenCurvedBlade, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Estoc, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Falcata, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Falchion, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Fauchard, WeaponFighterGroupFlags.Polearms },
+                { WeaponCategory.Flail, WeaponFighterGroupFlags.Flails | WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.Glaive, WeaponFighterGroupFlags.Polearms },
+                { WeaponCategory.Gore, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Greataxe, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.Greatclub, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.Greatsword, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Handaxe, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.HeavyCrossbow, WeaponFighterGroupFlags.Crossbows },
+                { WeaponCategory.HeavyFlail, WeaponFighterGroupFlags.Flails | WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.HeavyMace, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.HeavyPick, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.Hoof, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.HookedHammer, WeaponFighterGroupFlags.Double },
+                { WeaponCategory.Javelin, WeaponFighterGroupFlags.Spears | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Kama, WeaponFighterGroupFlags.BladesLight | WeaponFighterGroupFlags.Monk },
+                { WeaponCategory.Kukri, WeaponFighterGroupFlags.BladesLight },
+                { WeaponCategory.LightCrossbow, WeaponFighterGroupFlags.Crossbows },
+                { WeaponCategory.LightHammer, WeaponFighterGroupFlags.Hammers | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.LightMace, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.LightPick, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.Longbow, WeaponFighterGroupFlags.Bows },
+                { WeaponCategory.Longspear, WeaponFighterGroupFlags.Spears },
+                { WeaponCategory.Longsword, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Nunchaku, WeaponFighterGroupFlags.Flails | WeaponFighterGroupFlags.Monk },
+                { WeaponCategory.OtherNaturalWeapons, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.PunchingDagger, WeaponFighterGroupFlags.Close },
+                { WeaponCategory.Quarterstaff, WeaponFighterGroupFlags.Double | WeaponFighterGroupFlags.Monk },
+                { WeaponCategory.Rapier, WeaponFighterGroupFlags.BladesLight },
+                { WeaponCategory.Sai, WeaponFighterGroupFlags.Monk },
+                { WeaponCategory.SawtoothSabre, WeaponFighterGroupFlags.BladesHeavy | WeaponFighterGroupFlags.BladesLight },
+                { WeaponCategory.Scimitar, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Scythe, WeaponFighterGroupFlags.BladesHeavy },
+                { WeaponCategory.Shortbow, WeaponFighterGroupFlags.Bows },
+                { WeaponCategory.Shortspear, WeaponFighterGroupFlags.Spears | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Shortsword, WeaponFighterGroupFlags.BladesLight },
+                { WeaponCategory.Sickle, WeaponFighterGroupFlags.BladesLight },
+                { WeaponCategory.Slam, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.SlingStaff, WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Spear, WeaponFighterGroupFlags.Spears },
+                { WeaponCategory.Spike, WeaponFighterGroupFlags.Natural | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.SpikedHeavyShield, WeaponFighterGroupFlags.Close },
+                { WeaponCategory.SpikedLightShield, WeaponFighterGroupFlags.Close },
+                { WeaponCategory.Starknife, WeaponFighterGroupFlags.BladesLight | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Sting, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Tail, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Talon, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.Tentacle, WeaponFighterGroupFlags.Natural },
+                { WeaponCategory.ThrowingAxe, WeaponFighterGroupFlags.Axes | WeaponFighterGroupFlags.Thrown },
+                { WeaponCategory.Tongi, WeaponFighterGroupFlags.Axes },
+                { WeaponCategory.Trident, WeaponFighterGroupFlags.Polearms | WeaponFighterGroupFlags.Spears },
+                { WeaponCategory.UnarmedStrike, WeaponFighterGroupFlags.Monk | WeaponFighterGroupFlags.Natural | WeaponFighterGroupFlags.Close },
+                { WeaponCategory.Urgrosh, WeaponFighterGroupFlags.Double | WeaponFighterGroupFlags.Spears },
+                { WeaponCategory.Warhammer, WeaponFighterGroupFlags.Hammers },
+                { WeaponCategory.WeaponHeavyShield, WeaponFighterGroupFlags.Close },
+                { WeaponCategory.WeaponLightShield, WeaponFighterGroupFlags.Close },
+                { WeaponCategory.Wing, WeaponFighterGroupFlags.Natural }
+            };
+
+        public static bool IsWeaponFocusPlusDetected()
+        {
+            try
+            {
+                if (UnityModManager.modEntries == null) return false;
+                for (int i = 0; i < UnityModManager.modEntries.Count; i++)
+                {
+                    UnityModManager.ModEntry entry = UnityModManager.modEntries[i];
+                    if (entry == null || !entry.Enabled || !entry.Active || entry.Info == null) continue;
+                    string id = entry.Info.Id ?? "";
+                    string name = entry.Info.DisplayName ?? "";
+                    if (id.IndexOf("WeaponFocusPlus", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        name.IndexOf("Weapon Focus Plus", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return false;
+        }
+
+        public static bool IsWeaponGroupFocusActive()
+        {
+            string mode = (Main.Settings != null && !string.IsNullOrEmpty(Main.Settings.EquipWeaponGroupFocusMode))
+                ? Main.Settings.EquipWeaponGroupFocusMode
+                : "Auto";
+            if (string.Equals(mode, "On", StringComparison.OrdinalIgnoreCase)) return true;
+            if (string.Equals(mode, "Off", StringComparison.OrdinalIgnoreCase)) return false;
+            return IsWeaponFocusPlusDetected();
+        }
+
+        private static WeaponFighterGroupFlags GetNativeFighterGroups(WeaponCategory cat)
+        {
+            WeaponFighterGroupFlags flags;
+            if (NativeCategoryFighterGroups.TryGetValue(cat, out flags))
+            {
+                return flags;
+            }
+            return WeaponFighterGroupFlags.None;
+        }
 
         public static void Initialize(string modPath)
         {
@@ -785,6 +912,19 @@ namespace AutoLevelUpPro
                         c.PreferredCategories.Add(wc);
                     }
                     catch { }
+                }
+            }
+
+            // Soft compatibility for Weapon Focus Plus (uses base game's native Fighter Weapon Groups)
+            if (IsWeaponGroupFocusActive())
+            {
+                foreach (WeaponCategory wc in c.FocusedWeapons)
+                {
+                    c.FocusedWeaponGroups |= GetNativeFighterGroups(wc);
+                }
+                foreach (WeaponCategory wc in c.PreferredCategories)
+                {
+                    c.PreferredWeaponGroups |= GetNativeFighterGroups(wc);
                 }
             }
 
@@ -1407,8 +1547,15 @@ namespace AutoLevelUpPro
             float score = 20f;
 
             // 1. Weapon Focus / Improved Critical / Preferred Category HUGE priority!
+            //    When Fighter Weapon Group Focus is active (e.g. Weapon Focus Plus detected), same-group weapons
+            //    receive near-equal synergy (+105 vs +110 exact) so higher-tier group weapons beat weaker exact ones.
+            WeaponFighterGroupFlags wGroups = bp.FighterGroup;
+            if (wGroups == WeaponFighterGroupFlags.None) wGroups = GetNativeFighterGroups(bp.Category);
+
             if (caps.FocusedWeapons.Contains(bp.Category)) score += 110f;
+            else if (caps.FocusedWeaponGroups != WeaponFighterGroupFlags.None && (caps.FocusedWeaponGroups & wGroups) != WeaponFighterGroupFlags.None) score += 105f;
             else if (caps.PreferredCategories.Contains(bp.Category)) score += 75f;
+            else if (caps.PreferredWeaponGroups != WeaponFighterGroupFlags.None && (caps.PreferredWeaponGroups & wGroups) != WeaponFighterGroupFlags.None) score += 65f;
 
             // 2. Weapon Training rank synergy
             try
@@ -2432,12 +2579,15 @@ namespace AutoLevelUpPro
                 sb.AppendLine("DB: " + (LastLoadStatus ?? "(unloaded)"));
                 if (Main.Settings != null)
                 {
-                    sb.AppendLine(string.Format("Settings: EquipMC={0}, EquipBench={1}, FillEmpty={2}, AssumeBuffs={3}, EquipSet2={4}",
+                    sb.AppendLine(string.Format("Settings: EquipMC={0}, EquipBench={1}, FillEmpty={2}, AssumeBuffs={3}, EquipSet2={4}, WeaponGroupFocus={5} (Active={6}, WFPDetected={7})",
                         Main.Settings.EquipIncludeMainCharacter,
                         Main.Settings.EquipIncludeBench,
                         Main.Settings.EquipFillEmptyOnly,
                         Main.Settings.EquipAssumePartyBuffs,
-                        Main.Settings.EquipSecondaryWeaponSet));
+                        Main.Settings.EquipSecondaryWeaponSet,
+                        Main.Settings.EquipWeaponGroupFocusMode ?? "Auto",
+                        IsWeaponGroupFocusActive(),
+                        IsWeaponFocusPlusDetected()));
                 }
 
                 List<ItemEntity> pool = GatherAvailablePool();
@@ -2468,10 +2618,11 @@ namespace AutoLevelUpPro
 
                     List<string> focusList = new List<string>();
                     foreach (WeaponCategory wc in caps.FocusedWeapons) focusList.Add(wc.ToString());
-                    sb.AppendLine(string.Format("    WeaponStyle={0} | Arcane={1} | PureCaster={2} | TWF={3} | ShieldBash={4} | WT={5} | Focus=[{6}]",
+                    sb.AppendLine(string.Format("    WeaponStyle={0} | Arcane={1} | PureCaster={2} | TWF={3} | ShieldBash={4} | WT={5} | Focus=[{6}] | FocusGroups=[{7}]",
                         caps.ResolvedWeaponStyle, caps.HasArcaneSpellbook, caps.IsPureCaster,
                         caps.HasTwoWeaponFighting, caps.HasShieldBash, caps.HasWeaponTraining,
-                        string.Join(",", focusList.ToArray())));
+                        string.Join(",", focusList.ToArray()),
+                        caps.FocusedWeaponGroups));
 
                     if (u.Body != null)
                     {

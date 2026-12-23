@@ -32,6 +32,7 @@
   - **Arcane Spell Failure (ASF > 0) Hard Gate** (respects Bard/Skald/Magus/Bloodrager/Signifer/Mithral/0% ASF Haramaki).
   - **Unarmored Defense ("Pyjama Tank") vs. Armor Focus**: Monk/Scaled Fist/Instinctual Warrior/Shifter/Sword Saint stay strictly naked; *Armor Focus + Mythic Armor Focus* builds never get stripped by *Archmage Armor* and properly score Mithral Heavy Armor as Medium.
   - **Weapon Synergy**: Honors *Weapon Focus*, *Improved Critical*, *Weapon Training* (+ *Gloves of Dueling* / *Fencer's Gift*), *Weapon Finesse*, *TWF* light offhands & Gnome Hooked Hammer double weapons, *Shield Bash*, Archery/Throwing Axes, Caster Staves, and Ulbrig natural-weapon safety.
+  - **Soft Compatibility with Weapon Focus Plus (NEW in v1.1.1)**: Automatically detects if *Weapon Focus Plus* is enabled in UMM (or toggleable via `Auto / On / Off` in Section 7) and scores weapon focus synergy across the base game's native Fighter Weapon Groups (`BladesHeavy`, `BladesLight`, `Axes`, `Polearms`, `Bows`, etc.) — *contains no third-party code or assets*.
   - **Pet / Barding Isolation**: Restricts `*Barding` strictly to proficient Animal Companions and skips disabled/polymorphed slots.
   - **Known Bug-Item Avoidance**: Offline database of 3,535 Base + DLC1–6 items (`Builds/item_db.json`) automatically avoids broken/self-damaging traps (e.g., broken *Zaoris's Beauty* ring, *Cloak of Blood Scent* on Instinctual Warriors, self-burning gloves).
   - **ToyBox "Ignore Equipment Restrictions" Immunity**: Explicitly validates all 7 `EquipmentRestriction*` components & proficiencies before equipping.
@@ -46,7 +47,7 @@
 
 ### Installation
 1. Install [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21) for *Pathfinder: Wrath of the Righteous*.
-2. Download `AutoLevelUpPro_WOTR_1.1.0.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
+2. Download `AutoLevelUpPro_WOTR_1.1.1.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
 3. Launch the game and press `Ctrl + F10` to open the AutoLevelUpPro menu.
 
 ---
@@ -73,6 +74,7 @@
   - **奥术施法失败率（ASF > 0）硬拦截**（自动识别诗人/歌者/魔战士/血怒者/秘银甲/零 ASF 腹卷）。
   - **睡衣坦克 vs 盔甲专攻分流**：武僧 / 鳞拳 / 先觉斗士 / 化形师 / 剑圣严格裸甲不持盾；点出 `盔甲专攻 + 神话盔甲专攻` 的穿甲流绝不会被 `大法师护甲` 误判脱甲，且正确将秘银重甲按中甲计分。
   - **武器与流派精准适配**：尊重武器专攻、精通重击、武器训练（自动分配 `决斗手套` / `剑师之赐`）、武器娴熟、双持轻型副手与侏儒勾锤双头武器、盾击、弓箭/双飞斧、纯法术杖及乌布里格天然武器保护。
+  - **Weapon Focus Plus 武器组软兼容（v1.1.1 新增）**：自动检测是否启用了 *Weapon Focus Plus*（第 7 区亦支持 `自动 / 强制开启 / 关闭`），直接调用游戏本体原生战士武器组（重刃/轻刃/斧/长柄/弓等）扩展武器专攻分装评分（零第三方代码与依赖）。
   - **宠物与马铠完全隔离**：马铠仅分配给具备马铠擅长的动物伙伴，自动跳过变形中单位、禁用槽位、快捷栏、不可卸装与未鉴定物品。
   - **已知失效 / Bug 装备自动避坑**：内置全本体 + DLC1–DLC6 共 3,535 件装备离线库（`Builds/item_db.json`），自动避开失效的「札欧瑞丝的美丽」戒指、先觉斗士无效的「嗅血斗篷」与自伤 2d6 火焰的「燃火之物的呼唤（手套版）」。
   - **免疫 ToyBox「无视装备限制」**：显式复核全部 7 类 `EquipmentRestriction` 组件与武器/护甲擅长。
@@ -87,7 +89,7 @@
 
 ### 安装与使用
 1. 为《开拓者：正义之怒》安装 [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21)。
-2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.1.0.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
+2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.1.1.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
 3. 进入游戏后按 `Ctrl + F10` 呼出面板（顶部可切换 `Auto` / `中文` / `EN`）。
 4. `Builds/` 目录下的 `builds.json`、`gear_profiles.json`、`item_db.json` 与 `imported_builds.json` 均为外置 JSON，支持游戏内一键热重载。
 

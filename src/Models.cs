@@ -25,6 +25,7 @@ namespace AutoLevelUpPro
         public bool EquipFillEmptyOnly = false;
         public bool EquipAssumePartyBuffs = true;
         public bool EquipSecondaryWeaponSet = false;
+        public string EquipWeaponGroupFocusMode = "Auto"; // Auto (detect Weapon Focus Plus), On, Off
 
         public string GetSelectedCompanionBuildId(string companionKey)
         {

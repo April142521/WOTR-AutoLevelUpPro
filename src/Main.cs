@@ -719,6 +719,24 @@ namespace AutoLevelUpPro
                         SaveSettings();
                     }
 
+                    // Fighter Weapon Group Focus Mode (Soft compatibility with Weapon Focus Plus)
+                    string wgMode = string.IsNullOrEmpty(Settings.EquipWeaponGroupFocusMode) ? "Auto" : Settings.EquipWeaponGroupFocusMode;
+                    bool wfpDetected = AutoEquipEngine.IsWeaponFocusPlusDetected();
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label(UiText.T(
+                        " Weapon Group Focus (for Weapon Focus Plus):",
+                        " 按战士武器组扩展武器专攻评分（兼容 Weapon Focus Plus）："), GUILayout.ExpandWidth(false));
+                    bool isAuto = string.Equals(wgMode, "Auto", StringComparison.OrdinalIgnoreCase);
+                    bool isOn = string.Equals(wgMode, "On", StringComparison.OrdinalIgnoreCase);
+                    bool isOff = string.Equals(wgMode, "Off", StringComparison.OrdinalIgnoreCase);
+                    string autoLbl = (isAuto ? "[*] " : "") + UiText.T(
+                        wfpDetected ? "Auto (WFP Active)" : "Auto (Off)",
+                        wfpDetected ? "自动(已检测到 WFP)" : "自动(未检测到)");
+                    if (GUILayout.Button(autoLbl, GUILayout.ExpandWidth(false))) { Settings.EquipWeaponGroupFocusMode = "Auto"; SaveSettings(); }
+                    if (GUILayout.Button((isOn ? "[*] " : "") + UiText.T("On", "强制开启"), GUILayout.ExpandWidth(false))) { Settings.EquipWeaponGroupFocusMode = "On"; SaveSettings(); }
+                    if (GUILayout.Button((isOff ? "[*] " : "") + UiText.T("Off", "关闭"), GUILayout.ExpandWidth(false))) { Settings.EquipWeaponGroupFocusMode = "Off"; SaveSettings(); }
+                    GUILayout.EndHorizontal();
+
                     if (!inGame)
                     {
                         GUILayout.Label(UiText.T("Load a save game to run Smart Auto-Equip.", "请先读取存档再使用智能分装。"));

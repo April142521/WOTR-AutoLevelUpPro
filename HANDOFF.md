@@ -5,7 +5,7 @@
 ## 1. Project Identity & Locations
 - **Game**: *Pathfinder: Wrath of the Righteous* (`v2.7.0x`, Base Game + DLC1–DLC6)
 - **Mod**: `AutoLevelUpPro` (Unity Mod Manager `0.27.0+` / tested on `0.34.2` + Harmony)
-- **Current Version**: `v1.1.1` (verified in-game: Preset A/B, 4+ Pets, Silent Respec, Background Interleaved Leveling, 20-unit PF1e Smart Auto-Equip + Undo + Diagnostics + native Fighter Weapon Group Focus soft-compat for Weapon Focus Plus, plus Custom Build Import/Export, `ALUP1:` Share Codes, EN/ZH plain-text parser with fuzzy suggestions, and GitHub Pages Visual Build Editor)
+- **Current Version**: `v1.1.2` (verified in-game: Preset A/B, 4+ Pets, Silent Respec, Background Interleaved Leveling, 20-unit PF1e Smart Auto-Equip + Undo + Diagnostics + live-verified Weapon Focus Plus soft-compat reading user's local `groups.json` with native `WeaponFighterGroupFlags` fallback, plus Custom Build Import/Export, `ALUP1:` Share Codes, EN/ZH plain-text parser with fuzzy suggestions, and GitHub Pages Visual Build Editor)
 - **Workspace Source**: `d:\gemini\mods\pathfinder-wotr\AutoLevelUpPro\`
 - **Release Archives**: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_<version>.zip`
 - **Local Game Install**: `D:\Steam\steamapps\common\Pathfinder Second Adventure`
@@ -63,8 +63,10 @@
 11. **Item `Shared.stringkey` & Owlcat `{g|...}{/g}` Markup**: DLC1–DLC6 `.jbp` localization keys live in `Shared.stringkey` (not `m_Key`), and item descriptions embed `{g|Encyclopedia:...}{/g}` tags — strip `{[^}]*}` before offline regex tagging.
 12. **ToyBox Immunity & Polymorph Guard**: Never trust `slot.CanInsertItem()` alone; explicitly verify `BlueprintItemEquipment` subclass + all 7 `EquipmentRestriction*` components + `UnitDescriptor.Proficiencies.Contains(...)`, and always skip `u.Body.IsPolymorphed` units.
 13. **`ResourcesLibrary.TryGetBlueprint<T>(string)` Hard-Cast Trap**: Owlcat's generic `TryGetBlueprint<T>(string)` performs a hard cast `(T)` and throws `InvalidCastException` when a shared display name (e.g. `"Witch"`) maps to multiple blueprint types (`BlueprintFeature` + `BlueprintCharacterClass`). Always use `BuildMatcher.SafeTryGetBlueprint(guid) as TargetType` (`ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(...))`).
+14. **`WeaponFighterGroupFlags.None == 1` (NOT `0`!)**: Owlcat defined `WeaponFighterGroupFlags.None = 1 << 0` (`0x1`), NOT `0`! Always initialize bitmasks to `(WeaponFighterGroupFlags)0`, strip `& ~WeaponFighterGroupFlags.None`, and compare against `(WeaponFighterGroupFlags)0`.
 
 ## 5. Release History
+- **`v1.1.2`**: Upgraded Weapon Focus Plus soft compatibility to dynamically read the user's own local `WeaponFocusPlus/groups.json` when installed (supporting custom user groups, with zero third-party code/assets), falling back to native `WeaponFighterGroupFlags`, and fixed Owlcat's `WeaponFighterGroupFlags.None == 1` bitflag quirk caught in live testing.
 - **`v1.1.1`**: Soft compatibility with *Weapon Focus Plus* in Smart Auto-Equip (`EquipWeaponGroupFocusMode`: `Auto / On / Off`, UMM auto-detection, zero third-party code/dependencies, using base-game native `WeaponFighterGroupFlags` / `BlueprintItemWeapon.FighterGroup` for +105 group synergy vs +110 exact match; logged in Diagnostics).
 - **`v1.1.0`**: Custom Build Import / Export (`ALUP1:` GZip+Base64 share codes, 1-click in-game Export BD, EN/ZH plain-text parser with archetype-only shorthand & fuzzy typo suggestions, persistent `Builds/imported_builds.json` overrides, 6,811-key `zh_feature_guids.json`, and GitHub Pages bilingual Visual Build Editor + AI Guide Converter).
 - **`v1.0.0`** (Initial Public Release): Full Phase 1–3 complete & verified in-game on WOTR `v2.7.0x` (DLC1–DLC6).

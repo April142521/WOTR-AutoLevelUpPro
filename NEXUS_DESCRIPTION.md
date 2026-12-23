@@ -3,7 +3,7 @@
 > Ready to copy-paste directly into Nexus Mods (`142521asd`).
 > Cover image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_cover_1920x1080.jpg`
 > Banner image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_banner_1300x372.jpg`
-> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.1.1.zip`
+> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.1.2.zip`
 
 ---
 
@@ -68,7 +68,7 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
 [size=4][b]Installation & Usage[/b][/size]
 [list=1]
 [*]Install [url=https://www.nexusmods.com/site/mods/21]Unity Mod Manager (UMM)[/url] for Pathfinder: Wrath of the Righteous.
-[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.1.1.zip[/code] into UMM's [b]Mods[/b] tab.
+[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.1.2.zip[/code] into UMM's [b]Mods[/b] tab.
 [*]Launch the game and press [b]Ctrl + F10[/b] to open the AutoLevelUpPro menu (auto-detects English / 简体中文, or switch manually at the top right).
 [*]All build & gear JSON files in [code]Builds/[/code] are human-editable and hot-reloadable in-game!
 [/list]

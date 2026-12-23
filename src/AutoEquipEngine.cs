@@ -171,8 +171,10 @@ namespace AutoLevelUpPro
             public int ChaMod;
             public HashSet<WeaponCategory> FocusedWeapons = new HashSet<WeaponCategory>();
             public HashSet<WeaponCategory> PreferredCategories = new HashSet<WeaponCategory>();
-            public WeaponFighterGroupFlags FocusedWeaponGroups = WeaponFighterGroupFlags.None;
-            public WeaponFighterGroupFlags PreferredWeaponGroups = WeaponFighterGroupFlags.None;
+            public HashSet<WeaponCategory> FocusedGroupCategories = new HashSet<WeaponCategory>();
+            public HashSet<WeaponCategory> PreferredGroupCategories = new HashSet<WeaponCategory>();
+            public WeaponFighterGroupFlags FocusedWeaponGroups = (WeaponFighterGroupFlags)0;
+            public WeaponFighterGroupFlags PreferredWeaponGroups = (WeaponFighterGroupFlags)0;
             public HashSet<SpellSchool> FocusedSchools = new HashSet<SpellSchool>();
             public Dictionary<StatType, float> StatWeights = new Dictionary<StatType, float>();
             public HashSet<string> DesiredTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -283,11 +285,14 @@ namespace AutoLevelUpPro
                 { WeaponCategory.Wing, WeaponFighterGroupFlags.Natural }
             };
 
-        public static bool IsWeaponFocusPlusDetected()
+        private static Dictionary<WeaponCategory, HashSet<WeaponCategory>> _wfpGroupPeers = null;
+        private static bool _wfpGroupsChecked = false;
+
+        private static UnityModManager.ModEntry FindWeaponFocusPlusEntry()
         {
             try
             {
-                if (UnityModManager.modEntries == null) return false;
+                if (UnityModManager.modEntries == null) return null;
                 for (int i = 0; i < UnityModManager.modEntries.Count; i++)
                 {
                     UnityModManager.ModEntry entry = UnityModManager.modEntries[i];
@@ -297,14 +302,81 @@ namespace AutoLevelUpPro
                     if (id.IndexOf("WeaponFocusPlus", StringComparison.OrdinalIgnoreCase) >= 0 ||
                         name.IndexOf("Weapon Focus Plus", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        return true;
+                        return entry;
                     }
                 }
             }
             catch
             {
             }
-            return false;
+            return null;
+        }
+
+        public static bool IsWeaponFocusPlusDetected()
+        {
+            return FindWeaponFocusPlusEntry() != null;
+        }
+
+        private static Dictionary<WeaponCategory, HashSet<WeaponCategory>> GetLocalWfpGroupPeers()
+        {
+            if (_wfpGroupsChecked) return _wfpGroupPeers;
+            _wfpGroupsChecked = true;
+            _wfpGroupPeers = null;
+
+            try
+            {
+                UnityModManager.ModEntry wfp = FindWeaponFocusPlusEntry();
+                if (wfp == null || string.IsNullOrEmpty(wfp.Path)) return null;
+                string gpath = Path.Combine(wfp.Path, "groups.json");
+                if (!File.Exists(gpath)) return null;
+
+                string json = File.ReadAllText(gpath, Encoding.UTF8);
+                Dictionary<string, List<string>> rawGroups = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                if (rawGroups == null || rawGroups.Count == 0) return null;
+
+                Dictionary<WeaponCategory, HashSet<WeaponCategory>> peers = new Dictionary<WeaponCategory, HashSet<WeaponCategory>>();
+                foreach (KeyValuePair<string, List<string>> kv in rawGroups)
+                {
+                    if (kv.Value == null || kv.Value.Count == 0) continue;
+                    List<WeaponCategory> parsed = new List<WeaponCategory>();
+                    for (int i = 0; i < kv.Value.Count; i++)
+                    {
+                        if (string.IsNullOrEmpty(kv.Value[i])) continue;
+                        try
+                        {
+                            WeaponCategory wc = (WeaponCategory)Enum.Parse(typeof(WeaponCategory), kv.Value[i].Trim(), true);
+                            parsed.Add(wc);
+                        }
+                        catch { }
+                    }
+                    for (int i = 0; i < parsed.Count; i++)
+                    {
+                        HashSet<WeaponCategory> set;
+                        if (!peers.TryGetValue(parsed[i], out set))
+                        {
+                            set = new HashSet<WeaponCategory>();
+                            peers[parsed[i]] = set;
+                        }
+                        for (int j = 0; j < parsed.Count; j++)
+                        {
+                            set.Add(parsed[j]);
+                        }
+                    }
+                }
+
+                if (peers.Count > 0)
+                {
+                    _wfpGroupPeers = peers;
+                }
+            }
+            catch (Exception ex)
+            {
+                if (Main.ModEntry != null)
+                {
+                    Main.ModEntry.Logger.Warning("[AutoEquip] Optional local groups.json read skipped: " + ex.Message);
+                }
+            }
+            return _wfpGroupPeers;
         }
 
         public static bool IsWeaponGroupFocusActive()
@@ -322,9 +394,9 @@ namespace AutoLevelUpPro
             WeaponFighterGroupFlags flags;
             if (NativeCategoryFighterGroups.TryGetValue(cat, out flags))
             {
-                return flags;
+                return flags & ~WeaponFighterGroupFlags.None;
             }
-            return WeaponFighterGroupFlags.None;
+            return (WeaponFighterGroupFlags)0;
         }
 
         public static void Initialize(string modPath)
@@ -354,6 +426,8 @@ namespace AutoLevelUpPro
 
         public static void ReloadDatabases()
         {
+            _wfpGroupsChecked = false;
+            _wfpGroupPeers = null;
             _itemDb = new ItemDbFile();
             _gearDb = new GearProfilesFile();
             int itemsLoaded = 0;
@@ -915,16 +989,40 @@ namespace AutoLevelUpPro
                 }
             }
 
-            // Soft compatibility for Weapon Focus Plus (uses base game's native Fighter Weapon Groups)
+            // Soft compatibility for Weapon Focus Plus:
+            // Prefer the user's own local groups.json when WFP is active; otherwise fall back to base-game native Fighter Weapon Groups.
             if (IsWeaponGroupFocusActive())
             {
-                foreach (WeaponCategory wc in c.FocusedWeapons)
+                Dictionary<WeaponCategory, HashSet<WeaponCategory>> wfpPeers = GetLocalWfpGroupPeers();
+                if (wfpPeers != null && wfpPeers.Count > 0)
                 {
-                    c.FocusedWeaponGroups |= GetNativeFighterGroups(wc);
+                    foreach (WeaponCategory wc in c.FocusedWeapons)
+                    {
+                        HashSet<WeaponCategory> peers;
+                        if (wfpPeers.TryGetValue(wc, out peers))
+                        {
+                            foreach (WeaponCategory pwc in peers) c.FocusedGroupCategories.Add(pwc);
+                        }
+                    }
+                    foreach (WeaponCategory wc in c.PreferredCategories)
+                    {
+                        HashSet<WeaponCategory> peers;
+                        if (wfpPeers.TryGetValue(wc, out peers))
+                        {
+                            foreach (WeaponCategory pwc in peers) c.PreferredGroupCategories.Add(pwc);
+                        }
+                    }
                 }
-                foreach (WeaponCategory wc in c.PreferredCategories)
+                else
                 {
-                    c.PreferredWeaponGroups |= GetNativeFighterGroups(wc);
+                    foreach (WeaponCategory wc in c.FocusedWeapons)
+                    {
+                        c.FocusedWeaponGroups |= GetNativeFighterGroups(wc);
+                    }
+                    foreach (WeaponCategory wc in c.PreferredCategories)
+                    {
+                        c.PreferredWeaponGroups |= GetNativeFighterGroups(wc);
+                    }
                 }
             }
 
@@ -1547,15 +1645,19 @@ namespace AutoLevelUpPro
             float score = 20f;
 
             // 1. Weapon Focus / Improved Critical / Preferred Category HUGE priority!
-            //    When Fighter Weapon Group Focus is active (e.g. Weapon Focus Plus detected), same-group weapons
-            //    receive near-equal synergy (+105 vs +110 exact) so higher-tier group weapons beat weaker exact ones.
-            WeaponFighterGroupFlags wGroups = bp.FighterGroup;
-            if (wGroups == WeaponFighterGroupFlags.None) wGroups = GetNativeFighterGroups(bp.Category);
+            //    Note: In Owlcat's enum, WeaponFighterGroupFlags.None == 1 (NOT 0!), so always mask out None and compare against (WeaponFighterGroupFlags)0!
+            WeaponFighterGroupFlags wGroups = bp.FighterGroup & ~WeaponFighterGroupFlags.None;
+            if (wGroups == (WeaponFighterGroupFlags)0) wGroups = GetNativeFighterGroups(bp.Category);
+
+            bool inFocusedGroup = caps.FocusedGroupCategories.Contains(bp.Category) ||
+                                  (caps.FocusedWeaponGroups != (WeaponFighterGroupFlags)0 && (caps.FocusedWeaponGroups & wGroups) != (WeaponFighterGroupFlags)0);
+            bool inPreferredGroup = caps.PreferredGroupCategories.Contains(bp.Category) ||
+                                    (caps.PreferredWeaponGroups != (WeaponFighterGroupFlags)0 && (caps.PreferredWeaponGroups & wGroups) != (WeaponFighterGroupFlags)0);
 
             if (caps.FocusedWeapons.Contains(bp.Category)) score += 110f;
-            else if (caps.FocusedWeaponGroups != WeaponFighterGroupFlags.None && (caps.FocusedWeaponGroups & wGroups) != WeaponFighterGroupFlags.None) score += 105f;
+            else if (inFocusedGroup) score += 105f;
             else if (caps.PreferredCategories.Contains(bp.Category)) score += 75f;
-            else if (caps.PreferredWeaponGroups != WeaponFighterGroupFlags.None && (caps.PreferredWeaponGroups & wGroups) != WeaponFighterGroupFlags.None) score += 65f;
+            else if (inPreferredGroup) score += 65f;
 
             // 2. Weapon Training rank synergy
             try
@@ -2579,7 +2681,8 @@ namespace AutoLevelUpPro
                 sb.AppendLine("DB: " + (LastLoadStatus ?? "(unloaded)"));
                 if (Main.Settings != null)
                 {
-                    sb.AppendLine(string.Format("Settings: EquipMC={0}, EquipBench={1}, FillEmpty={2}, AssumeBuffs={3}, EquipSet2={4}, WeaponGroupFocus={5} (Active={6}, WFPDetected={7})",
+                    Dictionary<WeaponCategory, HashSet<WeaponCategory>> wfpPeers = GetLocalWfpGroupPeers();
+                    sb.AppendLine(string.Format("Settings: EquipMC={0}, EquipBench={1}, FillEmpty={2}, AssumeBuffs={3}, EquipSet2={4}, WeaponGroupFocus={5} (Active={6}, WFPDetected={7}, LocalGroupsJson={8})",
                         Main.Settings.EquipIncludeMainCharacter,
                         Main.Settings.EquipIncludeBench,
                         Main.Settings.EquipFillEmptyOnly,
@@ -2587,7 +2690,8 @@ namespace AutoLevelUpPro
                         Main.Settings.EquipSecondaryWeaponSet,
                         Main.Settings.EquipWeaponGroupFocusMode ?? "Auto",
                         IsWeaponGroupFocusActive(),
-                        IsWeaponFocusPlusDetected()));
+                        IsWeaponFocusPlusDetected(),
+                        wfpPeers != null && wfpPeers.Count > 0));
                 }
 
                 List<ItemEntity> pool = GatherAvailablePool();
@@ -2618,11 +2722,18 @@ namespace AutoLevelUpPro
 
                     List<string> focusList = new List<string>();
                     foreach (WeaponCategory wc in caps.FocusedWeapons) focusList.Add(wc.ToString());
+                    string fgStr = caps.FocusedWeaponGroups == (WeaponFighterGroupFlags)0 ? "None" : caps.FocusedWeaponGroups.ToString();
+                    if (caps.FocusedGroupCategories.Count > 0)
+                    {
+                        List<string> gcList = new List<string>();
+                        foreach (WeaponCategory gc in caps.FocusedGroupCategories) gcList.Add(gc.ToString());
+                        fgStr = "LocalGroups(" + gcList.Count + ")";
+                    }
                     sb.AppendLine(string.Format("    WeaponStyle={0} | Arcane={1} | PureCaster={2} | TWF={3} | ShieldBash={4} | WT={5} | Focus=[{6}] | FocusGroups=[{7}]",
                         caps.ResolvedWeaponStyle, caps.HasArcaneSpellbook, caps.IsPureCaster,
                         caps.HasTwoWeaponFighting, caps.HasShieldBash, caps.HasWeaponTraining,
                         string.Join(",", focusList.ToArray()),
-                        caps.FocusedWeaponGroups));
+                        fgStr));
 
                     if (u.Body != null)
                     {

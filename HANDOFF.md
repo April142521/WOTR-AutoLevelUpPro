@@ -5,7 +5,7 @@
 ## 1. Project Identity & Locations
 - **Game**: *Pathfinder: Wrath of the Righteous* (`v2.7.0x`, Base Game + DLC1–DLC6)
 - **Mod**: `AutoLevelUpPro` (Unity Mod Manager `0.27.0+` / tested on `0.34.2` + Harmony)
-- **Current Version**: `v1.0.0` (verified in-game across Preset A, Preset B, 4+ Pets, Silent Respec, Background Interleaved Leveling, and 20-unit PF1e Smart Auto-Equip + Undo + Diagnostics)
+- **Current Version**: `v1.1.0` (verified in-game: Preset A/B, 4+ Pets, Silent Respec, Background Interleaved Leveling, 20-unit PF1e Smart Auto-Equip + Undo + Diagnostics, plus Custom Build Import/Export, `ALUP1:` Share Codes, EN/ZH plain-text parser with fuzzy suggestions, and GitHub Pages Visual Build Editor)
 - **Workspace Source**: `d:\gemini\mods\pathfinder-wotr\AutoLevelUpPro\`
 - **Release Archives**: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_<version>.zip`
 - **Local Game Install**: `D:\Steam\steamapps\common\Pathfinder Second Adventure`
@@ -16,6 +16,7 @@
 - **Artwork**: `d:\gemini\media\autoleveluppro-pathfinder\` (`wotr_cover_1920x1080.jpg`, `wotr_banner_1300x372.jpg`)
 - **Offline Reference Data**: `d:\gemini\refs\pathfinder-wotr\` (`cRPG_Bro_Companion_Builds.xlsx`, `cRPG_Bro_MC_Builds.xlsx`, `aaathl-guide\Wotr\Wotr-BD-Tm8\`, `Wotr-Buff.md`, `Wotr-Bug-Statistics.md`)
 - **GitHub Repo**: `https://github.com/April142521/WOTR-AutoLevelUpPro` (account `April142521`)
+- **GitHub Pages Web Builder**: `https://april142521.github.io/WOTR-AutoLevelUpPro/`
 - **Nexus Mods Page**: `https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1328` (account `142521asd`, title: `AutoLevelUpPro - Auto Level-Up and Auto-Equip (DLC1-DLC6)`)
 
 ## 2. Build & Publish Toolchain Rules (CRITICAL)
@@ -30,17 +31,20 @@
 ## 3. Architecture Map
 ### C# Sources (`src/`)
 - `Models.cs`: `ModSettings` (persisted `Settings.json` — background toggles, `SilentRespecSkipLevelUpUI`, `AntiSoftlockDeadlockBreaker`, `SelectedPcBuildId`, `SelectedCompanionBuildIds`, `SelectedPetBuildIds`, `DefaultPetPreset`, `ExcludedUnitGuids`, Auto-Equip toggles `EquipIncludeMainCharacter`/`EquipIncludeBench`/`EquipFillEmptyOnly`/`EquipAssumePartyBuffs`/`EquipSecondaryWeaponSet`), `BuildProfile`, `LevelStepPlan`, `BuildsDatabase`, bilingual `UiText`.
-- `Main.cs`: UMM entry point, HiDPI-adaptive EN/ZH IMGUI (`Auto` / `中文` / `EN`) with Sections 1–7 (Automation & Safety, MC Mythic Presets, 14-Companion A/B Dual Presets, Default Pet Role, Party/Bench Roster + 1-Click Max/Batch Silent Respec/Single Equip, PF1e Smart Auto-Equip + Undo + Diagnostics, Scrollable & Exportable Auto-Level Logs).
+- `Main.cs`: UMM entry point, HiDPI-adaptive EN/ZH IMGUI (`Auto` / `中文` / `EN`) with Sections 1–8 (Automation & Safety, MC Mythic Presets, 14-Companion A/B Dual Presets, Default Pet Role, Custom Build Import/Export & Active Bindings, Party/Bench Roster + 1-Click Max/Batch Silent Respec/Single Equip/Export BD, PF1e Smart Auto-Equip + Undo + Diagnostics, Scrollable & Exportable Auto-Level Logs).
 - `Patches.cs`: Harmony patches for ToyBox/Mod class anti-softlock deadlock breaker, Silent Respec Level-Up UI suppression (`SkipLevelUpUiUnitKey` + `LevelUpController` / `CharGenVM` guard), and XP/Mythic gain background sweep triggers.
-- `BuildMatcher.cs`: Resolves PC/Companion (A/B + Lich + Galfrey + Evil Arueshalae)/Pet/Class Fallback builds; language-independent `AssetGuid` matching via `Builds/en_feature_guids.json`; 3-depth nested `BlueprintFeatureSelection` auto-peek (`FindMatchingContainerItem`); `ParametrizedFeature` (`@Param`) matching.
+- `BuildMatcher.cs`: Resolves Custom Imported Overrides (priority 0) > PC/Companion (A/B + Lich + Galfrey + Evil Arueshalae)/Pet/Class Fallback builds; language-independent `AssetGuid` matching via `Builds/en_feature_guids.json` + `Builds/zh_feature_guids.json`; safe `SafeTryGetBlueprint` (`BlueprintGuid.Parse`); 3-depth nested `BlueprintFeatureSelection` auto-peek (`FindMatchingContainerItem`); `ParametrizedFeature` (`@Param`) matching with EN/ZH aliases.
+- `BuildImportExport.cs`: In-game 1-click unit progression exporter (`UnitProgressionData.ClassesOrder`, `Classes`, `Selections` class-level->char-level mapping, `Features` `FeatureParam` matching, `Stats`, `Spellbooks`), `ALUP1:` GZip+URL-safe Base64 share code encoder/decoder (byte-compatible with `docs/index.html` `CompressionStream`), EN/ZH plain-text parser (archetype-only shorthand auto-resolving parent class, PF1e comma-suffix spell rejoining, `Feat(Param)` normalization), Dry-Run validator with Levenshtein fuzzy suggestions, and `ImportedBuildsManager` (`Builds/imported_builds.json`).
 - `LevelUpEngine.cs`: Dual-track Lv.1–20 + MR 1–10 auto-leveler, campaign-paced Normal/Mythic interleaving (`MythicUnlockCharLevel = {0,6,11,12,12,14,16,17,18,19,20}` shared by both 1-click and background `OnUpdate`), 60s per-unit background fail cooldown, Silent Respec (single + batch skip-MC), Lv.0->20 Animal Companion leveling, Spellbook selection, Broken Trickster `Undetectable` raw-alignment workaround, and direct HUD level-up arrow refresh.
 - `AutoEquipEngine.cs`: PF1e Smart Auto-Equip Engine with connected-component **Hungarian (`Kuhn-Munkres`)** maximum-weight global assignment, **Active Heroes -> Active Pets -> Bench Heroes -> Bench Pets** priority, separate `EquippedMaxByStatDesc` vs `BuffFloorByStatDesc` `ModifierDescriptor` non-stacking marginal gain, Ring1/Ring2 duplicate-blueprint guard, ASF > 0 hard gate, Unarmored Defense vs Armor Focus + Mithral rule, Weapon Focus/Training/Finesse/TWF/Double-Weapon/Shield Bash/Natural/CasterStaff synergy, Pet Barding isolation, ToyBox "Ignore Restrictions" immunity, Polymorph skip, 1-click lossless Undo, and read-only `ExportDiagnosticReport` (`Builds/AutoLevelUpPro_Diagnostics.txt`).
 
 ### Data Files (`Builds/`)
 - `builds.json`: 42 builds (**6 PC + 20 Preset A cRPG Bro Classic + 14 Preset B aaathl DLC6 Unfair + 2 Pet builds**; 0 unresolved tokens, 0 Mythic/timing audit issues).
 - `en_feature_guids.json`: 5,123 English feature/spell/class/archetype names -> `AssetGuid[]`.
+- `zh_feature_guids.json`: 6,811 Simplified Chinese feature/spell/class/archetype names + 174 community aliases -> `AssetGuid[]`.
 - `item_db.json`: 3,535 base + DLC1–DLC6 equippable items with exact `Stat:ModifierDescriptor:Value`, Spell DC/Pen, extra weapon damage, semantic tags, and `Wotr-Bug-Statistics.md` avoidance flags.
 - `gear_profiles.json`: 35 companion/preset/pet gear profiles.
+- `docs/`: Static GitHub Pages web app (`index.html`, `wotr_planner_data.json`, `wotr_planner_presets.json`) — bilingual visual Lv.1–20 + MR 1–10 editor, 42 built-in starter templates, bi-directional `ALUP1:` codec, and AI guide converter prompt.
 
 ## 4. Verified Owlcat WOTR v2.7.0x Engine Gotchas (DO NOT REGRESS!)
 1. **`BlueprintItemEquipmentSimple` Inheritance**: ALL 10 non-armor accessory blueprints (`Ring`, `Belt`, `Head`, `Neck`, `Shoulders`, `Wrist`, `Gloves`, `Feet`, `Glasses`, `Shirt`) inherit from `BlueprintItemEquipmentSimple`! NEVER filter `bp is BlueprintItemEquipmentSimple`; only exclude `bp is BlueprintItemEquipmentUsable` and exact `bp.GetType() == typeof(BlueprintItemEquipmentSimple)`.
@@ -58,6 +62,8 @@
     - Pure arcane casters with `ArchmageArmor` and WITHOUT `HasUnarmoredDefense` MAY wear 0% ASF enchanted Haramakis (e.g. `Haramaki of Divine Guidance`) ONLY when secondary bonuses score strongly positive.
 11. **Item `Shared.stringkey` & Owlcat `{g|...}{/g}` Markup**: DLC1–DLC6 `.jbp` localization keys live in `Shared.stringkey` (not `m_Key`), and item descriptions embed `{g|Encyclopedia:...}{/g}` tags — strip `{[^}]*}` before offline regex tagging.
 12. **ToyBox Immunity & Polymorph Guard**: Never trust `slot.CanInsertItem()` alone; explicitly verify `BlueprintItemEquipment` subclass + all 7 `EquipmentRestriction*` components + `UnitDescriptor.Proficiencies.Contains(...)`, and always skip `u.Body.IsPolymorphed` units.
+13. **`ResourcesLibrary.TryGetBlueprint<T>(string)` Hard-Cast Trap**: Owlcat's generic `TryGetBlueprint<T>(string)` performs a hard cast `(T)` and throws `InvalidCastException` when a shared display name (e.g. `"Witch"`) maps to multiple blueprint types (`BlueprintFeature` + `BlueprintCharacterClass`). Always use `BuildMatcher.SafeTryGetBlueprint(guid) as TargetType` (`ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(...))`).
 
 ## 5. Release History
+- **`v1.1.0`**: Custom Build Import / Export (`ALUP1:` GZip+Base64 share codes, 1-click in-game Export BD, EN/ZH plain-text parser with archetype-only shorthand & fuzzy typo suggestions, persistent `Builds/imported_builds.json` overrides, 6,811-key `zh_feature_guids.json`, and GitHub Pages bilingual Visual Build Editor + AI Guide Converter).
 - **`v1.0.0`** (Initial Public Release): Full Phase 1–3 complete & verified in-game on WOTR `v2.7.0x` (DLC1–DLC6).

@@ -1,0 +1,1721 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>AutoLevelUpPro WOTR — Visual Build Editor &amp; ALUP1 Share Code Generator</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0e1015;
+      --surface: #171a22;
+      --surface-2: #1f2430;
+      --border: #2e3546;
+      --border-gold: #735a30;
+      --text: #ece7dc;
+      --muted: #9aa3b5;
+      --gold: #e0b45c;
+      --gold-bright: #f5cf7d;
+      --accent: #58b8ff;
+      --ok: #6ee7a8;
+      --warn: #facc15;
+      --danger: #f87171;
+      --radius: 10px;
+      accent-color: #e0b45c;
+      scrollbar-color: #464e63 #141720;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #1b1824 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 18px 64px;
+    }
+
+    header.hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      background: linear-gradient(135deg, rgba(224, 180, 92, 0.12), rgba(23, 26, 34, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--gold-bright);
+      letter-spacing: 0.3px;
+    }
+    .hero p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, .btn {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    button:hover, .btn:hover { background: #293040; border-color: #4b556b; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: linear-gradient(180deg, #d8a74a, #b6842b);
+      color: #120e07;
+      font-weight: 700;
+      border-color: #f0ca78;
+    }
+    button.primary:hover { background: linear-gradient(180deg, #e5b860, #c49134); }
+    button.accent {
+      background: rgba(88, 184, 255, 0.15);
+      border-color: rgba(88, 184, 255, 0.45);
+      color: #9dd4ff;
+    }
+    button.accent:hover { background: rgba(88, 184, 255, 0.25); }
+    button.danger {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fca5a5;
+    }
+    button.sm { padding: 4px 8px; font-size: 0.78rem; border-radius: 6px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .grid-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="search"], select, textarea {
+      font: inherit;
+      font-size: 0.88rem;
+      background: #10131a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(224, 180, 92, 0.5);
+      border-color: var(--gold);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(224, 180, 92, 0.16);
+      border-color: var(--border-gold);
+      color: var(--gold-bright);
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 72vh);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      container-type: inline-size;
+    }
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.86rem;
+    }
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: #1d222e;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #252b39;
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      color: var(--gold);
+      font-weight: 600;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border-gold);
+    }
+    tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      background: #151923;
+      z-index: 1;
+      white-space: nowrap;
+      color: var(--gold-bright);
+      width: 68px;
+    }
+    tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #232a3b;
+      border: 1px solid #39445f;
+      font-size: 0.79rem;
+    }
+    .chip.ok { border-color: rgba(110, 231, 168, 0.4); }
+    .chip.warn { border-color: rgba(250, 204, 21, 0.55); color: #fde68a; }
+    .chip button {
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1;
+    }
+    .chip button:hover { color: var(--danger); background: transparent; }
+
+    .add-pick-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .add-pick-row input { flex: 1 1 180px; padding: 5px 8px; font-size: 0.82rem; }
+    .add-pick-row select { flex: 0 1 150px; padding: 5px 6px; font-size: 0.82rem; }
+
+    .cell-inline {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+    .cell-inline select { min-width: 150px; }
+
+    .share-output {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+      min-height: 76px;
+      color: #b7f5d2;
+    }
+    .plain-output {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      min-height: 180px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #1b2838;
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .skill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .skill-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #131722;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .skill-pill.selected {
+      background: rgba(224, 180, 92, 0.2);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 20px 22px;
+      width: min(760px, 94vw);
+      max-height: 88vh;
+      overflow: auto;
+    }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop {
+      background: rgba(5, 7, 12, 0.75);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    dialog h1 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--gold-bright);
+    }
+
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: rgba(224, 180, 92, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-gold);
+    }
+
+    @container (width < 700px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr {
+        margin-block-end: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      tbody th {
+        position: static;
+        width: auto;
+        background: #1d222e;
+        border-bottom: 1px solid var(--border);
+      }
+      td { border-bottom: 1px solid #222836; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1 data-i18n="title">AutoLevelUpPro WOTR — 可视化 BD 编辑器与分享码工具</h1>
+        <p data-i18n="subtitle">加载游戏内导出的 ALUP1 分享码 / 42 套内置预设模板，可视化微调 Lv.1–20 + 神话 1–10，一键生成分享码粘贴回游戏！</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="accent" id="btnOpenImport" data-i18n="btnImport">导入 ALUP1 / 文本 / JSON</button>
+        <button type="button" class="accent" id="btnOpenAiPrompt" data-i18n="btnAiPrompt">AI 攻略转换提示词</button>
+        <button type="button" class="primary" id="btnCopyShareTop" data-i18n="btnCopyShare">复制 ALUP1 分享码</button>
+        <button type="button" id="btnLangToggle">EN / 中文</button>
+        <a class="btn" href="https://github.com/April142521/WOTR-AutoLevelUpPro" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn" href="https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1328" target="_blank" rel="noopener">Nexus #1328</a>
+      </div>
+    </header>
+
+    <!-- Template Loader & Metadata -->
+    <section class="card">
+      <h2>
+        <span data-i18n="secMeta">1. 模板起点与基础信息</span>
+        <span class="badge" id="dictStatus">Loading catalog...</span>
+      </h2>
+      <div class="toolbar">
+        <select id="presetSelect" style="max-width:440px" aria-label="Template preset"></select>
+        <button type="button" id="btnLoadPreset" data-i18n="btnLoadPreset">载入所选内置模板</button>
+        <button type="button" id="btnNewBlank" data-i18n="btnBlank">新建空白 BD</button>
+      </div>
+      <div class="grid-meta">
+        <label class="field">
+          <span data-i18n="lblName">BD 名称 / Build Name</span>
+          <input type="text" id="buildName" placeholder="My Custom Seelah">
+        </label>
+        <label class="field">
+          <span data-i18n="lblTarget">目标角色 / Target</span>
+          <select id="buildTarget"></select>
+        </label>
+        <label class="field">
+          <span data-i18n="lblRole">定位 / Role (用于智能分装倾向)</span>
+          <select id="buildRole">
+            <option value="">Auto</option>
+            <option value="MeleeDPS">MeleeDPS (近战输出)</option>
+            <option value="RangedDPS">RangedDPS (远程输出)</option>
+            <option value="Tank">Tank (主坦/前排)</option>
+            <option value="ArcaneCaster">ArcaneCaster (奥术施法)</option>
+            <option value="DivineCaster">DivineCaster (神术/辅助)</option>
+            <option value="Gish">Gish (魔战士/法战)</option>
+            <option value="PetDPS">PetDPS (输出宠物)</option>
+            <option value="PetTank">PetTank (坦克宠物)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span data-i18n="lblMainAttr">默认主属性 (Lv.4/8/12/16/20)</span>
+          <select id="buildMainAttr"></select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Main Editor Tabs -->
+    <section class="card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="normal" data-i18n="tabNormal">普通等级 Lv.1–20</button>
+        <button type="button" class="tab-btn" data-tab="mythic" data-i18n="tabMythic">神话等级 MR.1–10</button>
+        <button type="button" class="tab-btn" data-tab="extras" data-i18n="tabExtras">技能 / 优先法术 / 兜底专长</button>
+        <button type="button" class="tab-btn" data-tab="export" data-i18n="tabExport">导出分享码与纯文本</button>
+      </div>
+
+      <!-- Tab 1: Normal Levels -->
+      <div id="panel-normal">
+        <div class="toolbar">
+          <span class="muted" data-i18n="normalHint">提示：在 Lv.1 选好职业后点击「↓ 向下填充」可快速铺满后续等级；输入专长名支持中英文模糊搜索。</span>
+          <button type="button" class="sm" id="btnAddNormalLv" data-i18n="btnAddLv">+ 增加等级（传奇至 40 级）</button>
+        </div>
+        <div tabindex="0" role="region" aria-label="Normal levels progression table" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colLv">等级</th>
+                <th scope="col" data-i18n="colClass">职业 (Class)</th>
+                <th scope="col" data-i18n="colArch">变体 (Archetype)</th>
+                <th scope="col" data-i18n="colStat">属性</th>
+                <th scope="col" data-i18n="colPicks">本级专长 / 职业能力 (支持 @武器 / @学派)</th>
+              </tr>
+            </thead>
+            <tbody id="normalTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Mythic Levels -->
+      <div id="panel-mythic" class="hidden">
+        <p class="muted" data-i18n="mythicHint">神话道途提示：MR.1–2 通常为 MythicHero（主角）或 MythicCompanion（队友）；MR.3 起为主角所选道途（Angel/Lich/Demon/Trickster/Azata/Aeon 等）。</p>
+        <div tabindex="0" role="region" aria-label="Mythic ranks progression table" class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="colMr">神话</th>
+                <th scope="col" data-i18n="colMythicPath">神话职业 / 道途</th>
+                <th scope="col" data-i18n="colMythicPicks">神话能力 / 神话专长 / 道途特性</th>
+              </tr>
+            </thead>
+            <tbody id="mythicTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: Skills, Priority Spells & Priority Features -->
+      <div id="panel-extras" class="hidden">
+        <h3 style="margin:0 0 8px;color:var(--gold);font-size:0.95rem" data-i18n="hdrSkills">技能加点优先级（按点击顺序优先加满）</h3>
+        <div class="skill-grid" id="skillsContainer"></div>
+
+        <h3 style="margin:18px 0 8px;color:var(--gold);font-size:0.95rem" data-i18n="hdrSpells">优先学习法术（Priority Spells）</h3>
+        <div class="chips" id="spellsChips"></div>
+        <div class="add-pick-row" style="max-width:520px">
+          <input type="text" id="spellInput" list="dlSpells" placeholder="搜索法术中英文名 / Search spell...">
+          <button type="button" class="sm accent" id="btnAddSpell" data-i18n="btnAdd">+ 添加</button>
+        </div>
+
+        <h3 style="margin:18px 0 8px;color:var(--gold);font-size:0.95rem" data-i18n="hdrPriority">全局兜底 / 优先专长（Priority Features）</h3>
+        <div class="chips" id="prioChips"></div>
+        <div class="add-pick-row" style="max-width:660px">
+          <input type="text" id="prioInput" list="dlFeats" placeholder="搜索专长中英文名 / Search feat...">
+          <select id="prioParam" aria-label="Optional parameter"></select>
+          <button type="button" class="sm accent" id="btnAddPrio" data-i18n="btnAdd">+ 添加</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Share Code & Plain Text Export -->
+      <div id="panel-export" class="hidden">
+        <div class="toolbar">
+          <button type="button" class="primary" id="btnCopyShare" data-i18n="btnCopyShare">复制 ALUP1 分享码</button>
+          <button type="button" id="btnCopyText" data-i18n="btnCopyText">复制纯文本 BD</button>
+          <button type="button" id="btnDownloadJson" data-i18n="btnDownloadJson">下载 JSON</button>
+          <span class="muted" id="shareLenInfo"></span>
+        </div>
+        <label class="field" style="margin-bottom:14px">
+          <span data-i18n="lblShareCode">ALUP1 分享码（直接复制 → 进游戏按 Ctrl+F10 → 5. 自定义 BD 导入 → 「从剪贴板粘贴并校验预览」）</span>
+          <textarea id="shareCodeOut" class="share-output" readonly></textarea>
+        </label>
+        <label class="field">
+          <span data-i18n="lblPlainText">人类可读纯文本（发帖 / 备份 / 同样可直接粘贴回游戏导入）</span>
+          <textarea id="plainTextOut" class="plain-output" readonly></textarea>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <!-- Shared Datalists for fast bilingual search -->
+  <datalist id="dlFeats"></datalist>
+  <datalist id="dlMythic"></datalist>
+  <datalist id="dlSpells"></datalist>
+
+  <!-- Native Modal Dialog: Import ALUP1 / Plain Text / JSON -->
+  <dialog id="dlgImport" closedby="any" aria-labelledby="dlgImportTitle">
+    <h1 id="dlgImportTitle" data-i18n="dlgImportTitle">导入 ALUP1 分享码 / 纯文本 / JSON</h1>
+    <p class="muted" data-i18n="dlgImportDesc">粘贴游戏内导出的 ALUP1:... 分享码、BuildProfile JSON，或中英文逐级纯文本（例如 Lv1: 圣武士 | 猛力攻击, 武器专攻(弯刀)），即可加载到可视化表格中自由修改！</p>
+    <textarea id="importArea" rows="10" placeholder="ALUP1:...  or  Lv1: Paladin | Power Attack, Weapon Focus(Scimitar)"></textarea>
+    <div id="importMsg" class="muted" style="margin:8px 0"></div>
+    <form method="dialog" class="toolbar" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="primary" id="btnDoImport" autofocus data-i18n="btnDoImport">解析并载入编辑器</button>
+      <button value="cancel" data-i18n="btnClose">关闭</button>
+    </form>
+  </dialog>
+
+  <!-- Native Modal Dialog: AI Converter Prompt -->
+  <dialog id="dlgAi" closedby="any" aria-labelledby="dlgAiTitle">
+    <h1 id="dlgAiTitle" data-i18n="dlgAiTitle">AI 攻略一键转换提示词（ChatGPT / DeepSeek / Claude / Gemini）</h1>
+    <p class="muted" data-i18n="dlgAiDesc">如果你手头有一篇长攻略、B站视频字幕或 Reddit/YouTube BD，复制下方提示词并在最后贴上攻略内容发给任意 AI，把 AI 输出的纯文本直接粘贴到本工具或游戏内「自定义 BD 导入」即可！</p>
+    <textarea id="aiPromptBox" rows="15" readonly></textarea>
+    <form method="dialog" class="toolbar" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="primary" id="btnCopyAiPrompt" autofocus data-i18n="btnCopyPrompt">一键复制提示词</button>
+      <button value="cancel" data-i18n="btnClose">关闭</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    // Polyfill-free light-dismiss fallback for browsers without <dialog closedby> (Safari)
+    if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
+        let pressedOutside = false;
+        dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dlg); });
+        dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+      }
+    }
+
+    let lang = (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+    let catalog = null;
+    let presets = [];
+    let enByAny = new Map();       // lower(en/zh/guid) -> canonical en
+    let zhByEn = new Map();        // lower(en) -> zh
+    let classByKey = new Map();    // lower(en/zh/g/n) -> classObj
+    let archToParent = new Map();  // lower(en/zh/g) -> { cls, arch }
+
+    const COMPANION_TARGETS = [
+      ['MC', 'Main Character (MC)', '主角 (MC)'],
+      ['Seelah', 'Seelah', '席拉'],
+      ['Camellia', 'Camellia', '科米丽雅'],
+      ['Lann', 'Lann', '兰恩'],
+      ['Wenduag', 'Wenduag', '雯朵格'],
+      ['Woljif', 'Woljif', '沃尔吉夫'],
+      ['Ember', 'Ember', '小烬'],
+      ['Nenio', 'Nenio', '聂纽'],
+      ['Daeran', 'Daeran', '岱兰'],
+      ['Sosiel', 'Sosiel', '索希尔'],
+      ['Regill', 'Regill', '雷吉尔'],
+      ['Arueshalae', 'Arueshalae', '爱露莎蕾'],
+      ['EvilArueshalae', 'Evil Arueshalae', '堕落爱露莎蕾'],
+      ['Greybor', 'Greybor', '葛雷博'],
+      ['Ulbrig', 'Ulbrig', '乌布里格'],
+      ['Trever', 'Trever', '特雷弗'],
+      ['Galfrey', 'Queen Galfrey', '加尔弗雷女王'],
+      ['Staunton', 'Staunton (Lich)', '斯陶顿（巫妖线）'],
+      ['Delamere', 'Delamere (Lich)', '德拉米尔（巫妖线）'],
+      ['Ciar', 'Ciar (Lich)', '希亚尔（巫妖线）'],
+      ['Kestoglyr', 'Kestoglyr (Lich)', '凯斯托格里尔（巫妖线）'],
+      ['Pet:All', 'Animal Companion / Pet', '动物伙伴 / 宠物']
+    ];
+
+    const I18N = {
+      zh: {
+        title: 'AutoLevelUpPro WOTR — 可视化 BD 编辑器与分享码工具',
+        subtitle: '加载游戏内导出的 ALUP1 分享码或 42 套内置预设模板，可视化微调 Lv.1–20 + 神话 1–10，一键生成分享码粘贴回游戏！',
+        btnImport: '导入 ALUP1 / 文本 / JSON',
+        btnAiPrompt: 'AI 攻略转换提示词',
+        btnCopyShare: '复制 ALUP1 分享码',
+        secMeta: '1. 模板起点与基础信息',
+        btnLoadPreset: '载入所选内置模板',
+        btnBlank: '新建空白 BD',
+        lblName: 'BD 名称',
+        lblTarget: '目标角色',
+        lblRole: '角色定位（用于智能分装倾向）',
+        lblMainAttr: '默认主属性 (Lv.4/8/12/16/20)',
+        tabNormal: '普通等级 Lv.1–20',
+        tabMythic: '神话等级 MR.1–10',
+        tabExtras: '技能 / 优先法术 / 兜底专长',
+        tabExport: '导出分享码与纯文本',
+        normalHint: '提示：在 Lv.1 选好职业后点击「↓ 填充」可一键铺满后续等级；输入框支持中英文专长搜索，可附加 @武器/@学派 参数。',
+        btnAddLv: '+ 增加等级（传奇至 40 级）',
+        colLv: '等级', colClass: '职业 (Class)', colArch: '变体 (Archetype)', colStat: '属性', colPicks: '本级专长 / 职业能力',
+        mythicHint: '神话提示：MR.1–2 通常为 MythicHero（主角）或 MythicCompanion（队友）；MR.3 起为主角所选神话道途。',
+        colMr: '神话', colMythicPath: '神话职业 / 道途', colMythicPicks: '神话能力 / 神话专长 / 道途特性',
+        hdrSkills: '技能加点优先级（点击启用，按顺序优先加满）',
+        hdrSpells: '优先学习法术（Priority Spells）',
+        hdrPriority: '全局优先 / 兜底专长（Priority Features）',
+        btnAdd: '+ 添加',
+        btnCopyText: '复制纯文本 BD',
+        btnDownloadJson: '下载 JSON',
+        lblShareCode: 'ALUP1 分享码（复制 → 游戏内 Ctrl+F10 → 5. 自定义 BD 导入 →「从剪贴板粘贴并校验预览」）',
+        lblPlainText: '人类可读纯文本（发帖分享 / 备份 / 同样可直接粘贴回游戏导入）',
+        dlgImportTitle: '导入 ALUP1 分享码 / 纯文本 / JSON',
+        dlgImportDesc: '粘贴游戏内导出的 ALUP1:... 分享码、JSON，或中英文逐级纯文本（例：Lv1: 圣武士 | 猛力攻击, 武器专攻(弯刀)），即可载入表格编辑。',
+        btnDoImport: '解析并载入编辑器',
+        btnClose: '关闭',
+        dlgAiTitle: 'AI 攻略一键转换提示词',
+        dlgAiDesc: '把下面这段提示词连同你喜欢的 B站/贴吧/Reddit/YouTube 攻略发给任意 AI，把 AI 输出直接粘贴进本页或游戏内即可导入！',
+        btnCopyPrompt: '一键复制提示词',
+        fillDown: '↓填充',
+        noneArch: '— 无变体 —',
+        noneClass: '— 选择职业 —',
+        noneParam: '无参数',
+        phFeat: '搜索专长/能力...',
+        phMythic: '搜索神话能力/专长...',
+        copiedShare: '已复制 ALUP1 分享码到剪贴板！直接切回游戏粘贴即可。',
+        copiedText: '已复制纯文本 BD！',
+        copiedPrompt: '已复制 AI 转换提示词！',
+        loadedPreset: '已载入模板：',
+        importOk: '导入成功！已加载到可视化编辑器。'
+      },
+      en: {
+        title: 'AutoLevelUpPro WOTR — Visual Build Editor & ALUP1 Share Code Tool',
+        subtitle: 'Load any in-game exported ALUP1 code or 42 built-in templates, tweak Lv.1–20 + MR.1–10 visually, and copy the share code straight back into WOTR!',
+        btnImport: 'Import ALUP1 / Text / JSON',
+        btnAiPrompt: 'AI Guide Converter Prompt',
+        btnCopyShare: 'Copy ALUP1 Share Code',
+        secMeta: '1. Starting Template & Metadata',
+        btnLoadPreset: 'Load Built-In Template',
+        btnBlank: 'New Blank Build',
+        lblName: 'Build Name',
+        lblTarget: 'Target Unit',
+        lblRole: 'Role (Auto-Equip hint)',
+        lblMainAttr: 'Default Stat (Lv.4/8/12/16/20)',
+        tabNormal: 'Normal Levels Lv.1–20',
+        tabMythic: 'Mythic Ranks MR.1–10',
+        tabExtras: 'Skills / Spells / Priority',
+        tabExport: 'Share Code & Plain Text',
+        normalHint: 'Tip: Pick a class on Lv.1 and click "↓ Fill" to fill remaining levels fast. Search feats in EN or ZH and optionally attach @Weapon/@School.',
+        btnAddLv: '+ Add Level (Legend up to 40)',
+        colLv: 'Lv', colClass: 'Class', colArch: 'Archetype', colStat: 'Stat', colPicks: 'Feats / Class Selections',
+        mythicHint: 'Mythic tip: MR.1–2 are MythicHero (MC) or MythicCompanion (companions); MR.3+ is your Mythic Path (Angel, Lich, Demon, etc.).',
+        colMr: 'MR', colMythicPath: 'Mythic Class / Path', colMythicPicks: 'Mythic Abilities / Mythic Feats / Path Picks',
+        hdrSkills: 'Skill Priority (click to toggle; filled in order)',
+        hdrSpells: 'Priority Spells',
+        hdrPriority: 'Global Priority / Fallback Features',
+        btnAdd: '+ Add',
+        btnCopyText: 'Copy Plain Text',
+        btnDownloadJson: 'Download JSON',
+        lblShareCode: 'ALUP1 Share Code (Copy -> In-Game Ctrl+F10 -> Section 5 -> "Paste Clipboard & Preview")',
+        lblPlainText: 'Human-Readable Plain Text (also directly importable in-game)',
+        dlgImportTitle: 'Import ALUP1 Share Code / Plain Text / JSON',
+        dlgImportDesc: 'Paste an ALUP1:... code exported from WOTR, BuildProfile JSON, or plain-text levels (e.g. Lv1: Paladin | Power Attack, Weapon Focus(Scimitar)).',
+        btnDoImport: 'Parse & Load into Editor',
+        btnClose: 'Close',
+        dlgAiTitle: 'AI Build Guide Converter Prompt',
+        dlgAiDesc: 'Copy this prompt and append any YouTube / Reddit / written WOTR build guide into ChatGPT, DeepSeek, Claude, or Gemini — then paste the output into this editor or directly into the mod!',
+        btnCopyPrompt: 'Copy Prompt',
+        fillDown: '↓Fill',
+        noneArch: '— Base Class —',
+        noneClass: '— Select Class —',
+        noneParam: 'No @Param',
+        phFeat: 'Search feat / feature...',
+        phMythic: 'Search mythic ability / feat...',
+        copiedShare: 'ALUP1 share code copied! Paste it in-game under Section 5.',
+        copiedText: 'Plain-text build copied!',
+        copiedPrompt: 'AI converter prompt copied!',
+        loadedPreset: 'Loaded template: ',
+        importOk: 'Imported successfully into visual editor!'
+      }
+    };
+
+    const AI_PROMPT_ZH = `请将下面这篇《开拓者：正义之怒》(Pathfinder: Wrath of the Righteous) 的 BD 攻略，整理成 AutoLevelUpPro Mod 可直接导入的纯文本格式。
+
+严格遵守以下格式规则：
+1. 头部元信息（可选）：
+# Name: <BD名称>
+# Target: <目标角色，如 MC / Seelah / Camellia / Lann / Wenduag / Woljif / Ember / Nenio / Daeran / Sosiel / Regill / Arueshalae / Greybor / Ulbrig / Trever / Pet>
+# Attr: <主属性，如 STR / DEX / CON / INT / WIS / CHA>
+# Skills: <优先技能，英文逗号分隔，如 Persuasion, Mobility, Perception>
+# Spells: <关键法术，英文逗号分隔>
+
+2. 普通等级（每行 1 级，Lv1 到 Lv20）：
+Lv1: 职业(变体) | 专长1, 武器专攻(弯刀)
+Lv4: 职业 | +STR | 专长1, 专长2
+- 如果无变体，省略括号；只在首次兼职该职业的那一级写变体名。
+- 武器专攻/精通重击/法术专攻/技能专攻等带参数专长，用括号注明参数，例如：Weapon Focus(Scimitar) 或 武器专攻(弯刀)、Spell Focus(Illusion) 或 法术专攻(幻术)。
+- 优先使用游戏官方英文名或简体中文官方译名，不要写解释性废话或括号注释。
+
+3. 神话等级（MR1 到 MR10）：
+MR1: Mythic Companion | 最后防线
+MR2: Mythic Companion | 精通神话重击(弯刀)
+（主角 MR1-2 用 Mythic Hero，MR3 起填对应道途如 Angel / Lich / Demon / Trickster / Azata / Aeon）
+
+4. 只输出最终纯文本代码块，不要附加多余说明。
+
+以下是原始攻略内容：
+【在这里粘贴攻略文本】`;
+
+    const AI_PROMPT_EN = `Convert the following Pathfinder: Wrath of the Righteous (WOTR) build guide into clean plain text for the AutoLevelUpPro mod.
+
+Follow these exact formatting rules:
+1. Header lines:
+# Name: <Build Name>
+# Target: <MC or companion name like Seelah, Camellia, Lann, Wenduag, Woljif, Ember, Nenio, Daeran, Sosiel, Regill, Arueshalae, Greybor, Ulbrig, Trever, Pet>
+# Attr: <Primary stat: STR, DEX, CON, INT, WIS, or CHA>
+# Skills: <Comma-separated skills, e.g. Persuasion, Mobility, Perception>
+# Spells: <Key spells, comma-separated>
+
+2. Normal levels (Lv1 to Lv20, one line per level):
+Lv1: Class(Archetype) | Feat 1, Weapon Focus(Scimitar)
+Lv4: Class | +STR | Feat 1, Feat 2
+- Only put (Archetype) on the FIRST level of a class that uses an archetype.
+- Put weapon/school/skill parameters in parentheses, e.g. Weapon Focus(Longbow), Improved Critical(Scimitar), Spell Focus(Illusion).
+- Use exact official WOTR English names. Do not add commentary inside the lines.
+
+3. Mythic Ranks (MR1 to MR10):
+MR1: Mythic Companion | Last Stand
+MR2: Mythic Companion | Improved Critical (Mythic)(Scimitar)
+(Use Mythic Hero for MC MR1-2, and Angel/Lich/Demon/Trickster/Azata/Aeon for MC MR3+.)
+
+4. Output ONLY the formatted plain text inside a single code block.
+
+Here is the source build guide:
+[PASTE BUILD GUIDE HERE]`;
+
+    // Current editable state
+    let state = makeBlankState();
+
+    function makeBlankState() {
+      const nl = {};
+      for (let i = 1; i <= 20; i++) nl[i] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+      const ml = {};
+      for (let i = 1; i <= 10; i++) ml[i] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+      return {
+        Id: 'custom_build',
+        CompanionKey: 'MC',
+        NameEn: 'My Custom WOTR Build',
+        NameZh: '我的自定义 BD',
+        Role: '',
+        Attributes: ['STR'],
+        Skills: ['Persuasion', 'Perception'],
+        NormalLevels: nl,
+        MythicLevels: ml,
+        PriorityFeatures: [],
+        PrioritySpells: [],
+        maxNormalLv: 20
+      };
+    }
+
+    function t(key) { return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._tm);
+      el._tm = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function applyI18n() {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      }
+      document.getElementById('aiPromptBox').value = lang === 'zh' ? AI_PROMPT_ZH : AI_PROMPT_EN;
+      populateStaticSelects();
+      renderAll();
+    }
+
+    function labelBi(en, zh) {
+      if (!zh || zh === en) return en;
+      return lang === 'zh' ? `${zh} (${en})` : `${en} (${zh})`;
+    }
+
+    function displayToken(tok) {
+      if (!tok) return '';
+      const at = tok.indexOf('@');
+      if (at >= 0) {
+        const f = tok.slice(0, at).trim();
+        const p = tok.slice(at + 1).trim();
+        const fZh = zhByEn.get(f.toLowerCase());
+        const pZh = findParamZh(p);
+        const fTxt = (lang === 'zh' && fZh) ? fZh : f;
+        const pTxt = (lang === 'zh' && pZh) ? pZh : p;
+        return `${fTxt} @ ${pTxt}`;
+      }
+      const z = zhByEn.get(tok.toLowerCase());
+      return (lang === 'zh' && z) ? `${z} (${tok})` : tok;
+    }
+
+    function findParamZh(p) {
+      if (!catalog) return '';
+      const pl = p.toLowerCase();
+      for (const w of catalog.weapons) if (w.id.toLowerCase() === pl || w.en.toLowerCase() === pl) return w.zh;
+      for (const s of catalog.schools) if (s.id.toLowerCase() === pl || s.en.toLowerCase() === pl) return s.zh;
+      for (const sk of catalog.skills) if (sk.id.toLowerCase() === pl || sk.en.toLowerCase() === pl) return sk.zh;
+      return '';
+    }
+
+    function canonicalizeInputToken(raw) {
+      if (!raw) return '';
+      const s = raw.trim();
+      const at = s.indexOf('@');
+      if (at >= 0) {
+        const left = canonicalizeSingle(s.slice(0, at).trim());
+        const right = canonicalizeParam(s.slice(at + 1).trim());
+        return `${left}@${right}`;
+      }
+      // Handle "中文名 (English Name)" format from datalist
+      const mBi = s.match(/^.+?\(([^()]+)\)$/);
+      if (mBi && enByAny.has(mBi[1].trim().toLowerCase())) {
+        return enByAny.get(mBi[1].trim().toLowerCase());
+      }
+      if (enByAny.has(s.toLowerCase())) return enByAny.get(s.toLowerCase());
+      const mParen = s.match(/^(.+?)\s*[\(（]\s*(.+?)\s*[\)）]$/);
+      if (mParen && enByAny.has(mParen[1].trim().toLowerCase())) {
+        return `${enByAny.get(mParen[1].trim().toLowerCase())}@${canonicalizeParam(mParen[2].trim())}`;
+      }
+      return s;
+    }
+
+    function canonicalizeSingle(tok) {
+      const mBi = tok.match(/^.+?\(([^()]+)\)$/);
+      if (mBi && enByAny.has(mBi[1].trim().toLowerCase())) return enByAny.get(mBi[1].trim().toLowerCase());
+      return enByAny.get(tok.toLowerCase()) || tok;
+    }
+
+    function canonicalizeParam(p) {
+      if (!catalog || !p) return p;
+      const pl = p.toLowerCase();
+      for (const w of catalog.weapons) {
+        if (w.id.toLowerCase() === pl || w.en.toLowerCase() === pl || w.zh === p) return w.id;
+      }
+      for (const s of catalog.schools) {
+        if (s.id.toLowerCase() === pl || s.en.toLowerCase() === pl || s.zh === p || s.zh.replace('系', '') === p) return s.id;
+      }
+      for (const sk of catalog.skills) {
+        if (sk.id.toLowerCase() === pl || sk.en.toLowerCase() === pl || sk.zh === p) return sk.id;
+      }
+      return canonicalizeSingle(p);
+    }
+
+    function isKnownToken(tok) {
+      if (!tok) return true;
+      const base = tok.includes('@') ? tok.split('@')[0].trim() : tok.trim();
+      return enByAny.has(base.toLowerCase());
+    }
+
+    // ==================== GZip + URL-Safe Base64 (ALUP1:) ====================
+    async function encodeShareCode(st) {
+      const payload = {
+        v: 1,
+        id: st.Id || 'custom_build',
+        n: st.NameEn || 'Custom Build',
+        nz: st.NameZh || st.NameEn || '',
+        t: st.CompanionKey || '',
+        r: st.Role || '',
+        a: st.Attributes || [],
+        sk: st.Skills || [],
+        nl: {},
+        ml: {},
+        pf: st.PriorityFeatures || [],
+        ps: st.PrioritySpells || []
+      };
+      for (const [k, step] of Object.entries(st.NormalLevels || {})) {
+        if (!step) continue;
+        if (!step.Class && !step.Archetype && !step.Stat && (!step.Picks || !step.Picks.length) && (!step.Spells || !step.Spells.length)) continue;
+        const arr = [step.Class || '', step.Archetype || '', step.Stat || '', step.Picks || []];
+        if (step.Spells && step.Spells.length) arr.push(step.Spells);
+        payload.nl[String(k)] = arr;
+      }
+      for (const [k, step] of Object.entries(st.MythicLevels || {})) {
+        if (!step) continue;
+        if (!step.Class && (!step.Picks || !step.Picks.length) && (!step.Spells || !step.Spells.length)) continue;
+        const arr = [step.Class || '', step.Archetype || '', step.Stat || '', step.Picks || []];
+        if (step.Spells && step.Spells.length) arr.push(step.Spells);
+        payload.ml[String(k)] = arr;
+      }
+      const jsonBytes = new TextEncoder().encode(JSON.stringify(payload));
+      const cs = new CompressionStream('gzip');
+      const writer = cs.writable.getWriter();
+      writer.write(jsonBytes);
+      writer.close();
+      const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < compressed.length; i++) bin += String.fromCharCode(compressed[i]);
+      const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      return 'ALUP1:' + b64;
+    }
+
+    async function decodeShareCode(raw) {
+      const m = raw.match(/ALUP1:([A-Za-z0-9_\-+=]+)/);
+      if (!m) throw new Error('No ALUP1: prefix found');
+      let b64 = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4 !== 0) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const ds = new DecompressionStream('gzip');
+      const writer = ds.writable.getWriter();
+      writer.write(bytes);
+      writer.close();
+      const text = await new Response(ds.readable).text();
+      const p = JSON.parse(text);
+      const st = makeBlankState();
+      st.Id = p.id || 'custom_import';
+      st.NameEn = p.n || st.Id;
+      st.NameZh = p.nz || st.NameEn;
+      st.CompanionKey = p.t || 'MC';
+      st.Role = p.r || '';
+      st.Attributes = Array.isArray(p.a) ? p.a : [];
+      st.Skills = Array.isArray(p.sk) ? p.sk : [];
+      st.PriorityFeatures = Array.isArray(p.pf) ? p.pf : [];
+      st.PrioritySpells = Array.isArray(p.ps) ? p.ps : [];
+      let maxLv = 20;
+      for (const [k, arr] of Object.entries(p.nl || {})) {
+        const lv = parseInt(k, 10);
+        if (lv >= 1 && lv <= 40 && Array.isArray(arr)) {
+          if (lv > maxLv) maxLv = lv;
+          st.NormalLevels[lv] = {
+            Class: arr[0] || '',
+            Archetype: arr[1] || '',
+            Stat: arr[2] || '',
+            Picks: Array.isArray(arr[3]) ? arr[3] : [],
+            Spells: Array.isArray(arr[4]) ? arr[4] : []
+          };
+        }
+      }
+      st.maxNormalLv = maxLv;
+      for (let i = 1; i <= maxLv; i++) if (!st.NormalLevels[i]) st.NormalLevels[i] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+      for (const [k, arr] of Object.entries(p.ml || {})) {
+        const mr = parseInt(k, 10);
+        if (mr >= 1 && mr <= 10 && Array.isArray(arr)) {
+          st.MythicLevels[mr] = {
+            Class: arr[0] || '',
+            Archetype: arr[1] || '',
+            Stat: arr[2] || '',
+            Picks: Array.isArray(arr[3]) ? arr[3] : [],
+            Spells: Array.isArray(arr[4]) ? arr[4] : []
+          };
+        }
+      }
+      return st;
+    }
+
+    function loadBuildProfileObject(obj) {
+      const st = makeBlankState();
+      st.Id = obj.Id || 'custom_build';
+      st.CompanionKey = obj.CompanionKey || (obj.PresetSlot === 'PC' ? 'MC' : (obj.PresetSlot === 'Pet' ? 'Pet:All' : 'MC'));
+      st.NameEn = obj.NameEn || st.Id;
+      st.NameZh = obj.NameZh || st.NameEn;
+      st.Role = obj.Role || '';
+      st.Attributes = Array.isArray(obj.Attributes) ? [...obj.Attributes] : [];
+      st.Skills = Array.isArray(obj.Skills) ? [...obj.Skills] : [];
+      st.PriorityFeatures = Array.isArray(obj.PriorityFeatures) ? [...obj.PriorityFeatures] : [];
+      st.PrioritySpells = Array.isArray(obj.PrioritySpells) ? [...obj.PrioritySpells] : [];
+      let maxLv = 20;
+      for (const [k, v] of Object.entries(obj.NormalLevels || {})) {
+        const lv = parseInt(k, 10);
+        if (lv >= 1 && lv <= 40 && v) {
+          if (lv > maxLv) maxLv = lv;
+          st.NormalLevels[lv] = {
+            Class: canonicalizeClass(v.Class || ''),
+            Archetype: canonicalizeArch(v.Class || '', v.Archetype || ''),
+            Stat: v.Stat || '',
+            Picks: Array.isArray(v.Picks) ? v.Picks.map(canonicalizeInputToken) : [],
+            Spells: Array.isArray(v.Spells) ? [...v.Spells] : []
+          };
+        }
+      }
+      st.maxNormalLv = maxLv;
+      for (let i = 1; i <= maxLv; i++) if (!st.NormalLevels[i]) st.NormalLevels[i] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+      for (const [k, v] of Object.entries(obj.MythicLevels || {})) {
+        const mr = parseInt(k, 10);
+        if (mr >= 1 && mr <= 10 && v) {
+          st.MythicLevels[mr] = {
+            Class: canonicalizeClass(v.Class || ''),
+            Archetype: v.Archetype || '',
+            Stat: v.Stat || '',
+            Picks: Array.isArray(v.Picks) ? v.Picks.map(canonicalizeInputToken) : [],
+            Spells: Array.isArray(v.Spells) ? [...v.Spells] : []
+          };
+        }
+      }
+      return st;
+    }
+
+    function canonicalizeClass(raw) {
+      if (!raw) return '';
+      const hit = classByKey.get(raw.trim().toLowerCase());
+      return hit ? hit.en : raw.trim();
+    }
+    function canonicalizeArch(clsRaw, archRaw) {
+      if (!archRaw) return '';
+      const hit = archToParent.get(archRaw.trim().toLowerCase());
+      if (hit) return hit.arch.en;
+      const cls = classByKey.get((clsRaw || '').trim().toLowerCase());
+      if (cls) {
+        const al = archRaw.trim().toLowerCase();
+        for (const a of cls.a) if (a.en.toLowerCase() === al || a.zh === archRaw.trim() || a.g === al) return a.en;
+      }
+      return archRaw.trim();
+    }
+
+    function parsePlainTextToState(text) {
+      const st = makeBlankState();
+      const lines = text.replace(/\r\n/g, '\n').split('\n');
+      const rxHead = /^\s*#?\s*(Name|名称|Target|目标|角色|Role|定位|Attr|属性|Skills?|技能|Spells?|法术|Priority|优先)\s*[:：]\s*(.+)$/i;
+      const rxMr = /^\s*(?:MR\.?|M|Mythic\s*(?:Rank\s*)?|神话(?:等级)?)\s*(\d{1,2})\s*(?:级)?\s*[:：\-—\.\s]\s*(.+)$/i;
+      const rxLv = /^\s*(?:Lv\.?|Level\s*|L|第)?\s*(\d{1,2})\s*(?:级)?\s*[:：\-—\.\s]\s*(.+)$/i;
+      let foundAny = false;
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const mh = line.match(rxHead);
+        if (mh) {
+          const k = mh[1].toLowerCase();
+          const v = mh[2].trim();
+          if (k === 'name' || k === '名称') { st.NameEn = v; st.NameZh = v; }
+          else if (k === 'target' || k === '目标' || k === '角色') {
+            const matchT = COMPANION_TARGETS.find(x => x[0].toLowerCase() === v.toLowerCase() || x[2].includes(v));
+            st.CompanionKey = matchT ? matchT[0] : v;
+          } else if (k === 'role' || k === '定位') st.Role = v;
+          else if (k === 'attr' || k === '属性') st.Attributes = v.split(/[,，、;；]/).map(s => s.trim().toUpperCase()).filter(Boolean);
+          else if (k.startsWith('skill') || k === '技能') st.Skills = v.split(/[,，、;；]/).map(s => canonicalizeParam(s.trim())).filter(Boolean);
+          else if (k.startsWith('spell') || k === '法术') st.PrioritySpells = v.split(/[,，、;；]/).map(s => canonicalizeInputToken(s.trim())).filter(Boolean);
+          else if (k === 'priority' || k === '优先') st.PriorityFeatures = v.split(/[,，、;；]/).map(s => canonicalizeInputToken(s.trim())).filter(Boolean);
+          continue;
+        }
+        if (line.startsWith('#') || line.startsWith('//')) continue;
+        const mm = line.match(rxMr);
+        if (mm) {
+          const mr = parseInt(mm[1], 10);
+          if (mr >= 1 && mr <= 10) {
+            fillStepFromBody(st.MythicLevels[mr], mm[2], true);
+            foundAny = true;
+          }
+          continue;
+        }
+        const ml = line.match(rxLv);
+        if (ml) {
+          const lv = parseInt(ml[1], 10);
+          if (lv >= 1 && lv <= 40) {
+            if (lv > st.maxNormalLv) {
+              for (let x = st.maxNormalLv + 1; x <= lv; x++) st.NormalLevels[x] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+              st.maxNormalLv = lv;
+            }
+            fillStepFromBody(st.NormalLevels[lv], ml[2], false);
+            foundAny = true;
+          }
+        }
+      }
+      if (!foundAny) throw new Error('No Lv.1-20 or MR.1-10 lines detected');
+      return st;
+    }
+
+    function fillStepFromBody(step, body, isMythic) {
+      const segs = body.split(/[|｜]/).map(s => s.trim()).filter(Boolean);
+      segs.forEach((seg, idx) => {
+        if (idx === 0 && !step.Class) {
+          const cRaw = seg.replace(/\s+\d{1,2}$/, '').trim();
+          const mp = cRaw.match(/^(.+?)\s*[\(（/]\s*(.+?)\s*[\)）]?$/);
+          const cPart = mp ? mp[1].trim() : cRaw;
+          const aPart = mp ? mp[2].trim() : '';
+          const cls = classByKey.get(cPart.toLowerCase());
+          if (cls && (!!cls.m === isMythic)) {
+            step.Class = cls.en;
+            if (aPart && aPart !== '无' && aPart.toLowerCase() !== 'none') step.Archetype = canonicalizeArch(cls.en, aPart);
+            return;
+          }
+          if (!isMythic && !aPart && archToParent.has(cPart.toLowerCase())) {
+            const pair = archToParent.get(cPart.toLowerCase());
+            step.Class = pair.cls.en;
+            step.Archetype = pair.arch.en;
+            return;
+          }
+        }
+        const items = seg.split(/[,，、;；]/).map(s => s.trim()).filter(Boolean);
+        for (const it of items) {
+          const stStat = it.replace(/^\+/, '').replace(/\+1$/, '').trim().toUpperCase();
+          if (['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].includes(stStat)) { step.Stat = stStat; continue; }
+          const canon = canonicalizeInputToken(it);
+          if (canon && !step.Picks.includes(canon)) step.Picks.push(canon);
+        }
+      });
+    }
+
+    function formatPlainText(st) {
+      const lines = [];
+      lines.push(`# Name: ${st.NameEn || 'Custom Build'}`);
+      if (st.CompanionKey) lines.push(`# Target: ${st.CompanionKey}`);
+      if (st.Role) lines.push(`# Role: ${st.Role}`);
+      if (st.Attributes && st.Attributes.length) lines.push(`# Attr: ${st.Attributes.join(', ')}`);
+      if (st.Skills && st.Skills.length) lines.push(`# Skills: ${st.Skills.join(', ')}`);
+      if (st.PrioritySpells && st.PrioritySpells.length) lines.push(`# Spells: ${st.PrioritySpells.join(', ')}`);
+      if (st.PriorityFeatures && st.PriorityFeatures.length) lines.push(`# Priority: ${st.PriorityFeatures.join(', ')}`);
+      lines.push('');
+      for (let lv = 1; lv <= st.maxNormalLv; lv++) {
+        const s = st.NormalLevels[lv];
+        if (!s || (!s.Class && !s.Stat && (!s.Picks || !s.Picks.length))) continue;
+        const segs = [];
+        if (s.Class) segs.push(s.Archetype ? `${s.Class}(${s.Archetype})` : s.Class);
+        if (s.Stat) segs.push(`+${s.Stat}`);
+        if (s.Picks && s.Picks.length) segs.push(s.Picks.join(', '));
+        lines.push(`Lv${lv}: ${segs.join(' | ')}`);
+      }
+      lines.push('');
+      for (let mr = 1; mr <= 10; mr++) {
+        const s = st.MythicLevels[mr];
+        if (!s || (!s.Class && (!s.Picks || !s.Picks.length))) continue;
+        const segs = [];
+        if (s.Class) segs.push(s.Class);
+        if (s.Picks && s.Picks.length) segs.push(s.Picks.join(', '));
+        lines.push(`MR${mr}: ${segs.join(' | ')}`);
+      }
+      return lines.join('\n');
+    }
+
+    // ==================== Rendering ====================
+    function populateStaticSelects() {
+      const targetSel = document.getElementById('buildTarget');
+      const prevT = targetSel.value || state.CompanionKey || 'MC';
+      targetSel.innerHTML = '';
+      for (const [key, en, zh] of COMPANION_TARGETS) {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = lang === 'zh' ? `${zh} (${en})` : `${en} (${zh})`;
+        targetSel.appendChild(opt);
+      }
+      targetSel.value = prevT;
+
+      const attrSel = document.getElementById('buildMainAttr');
+      const prevA = (state.Attributes && state.Attributes[0]) || 'STR';
+      attrSel.innerHTML = '';
+      const stats = catalog ? catalog.stats : [
+        { short: 'STR', en: 'Strength', zh: '力量' }, { short: 'DEX', en: 'Dexterity', zh: '敏捷' },
+        { short: 'CON', en: 'Constitution', zh: '体质' }, { short: 'INT', en: 'Intelligence', zh: '智力' },
+        { short: 'WIS', en: 'Wisdom', zh: '感知' }, { short: 'CHA', en: 'Charisma', zh: '魅力' }
+      ];
+      for (const st of stats) {
+        const opt = document.createElement('option');
+        opt.value = st.short;
+        opt.textContent = lang === 'zh' ? `${st.zh} (${st.short})` : `${st.en} (${st.short})`;
+        attrSel.appendChild(opt);
+      }
+      attrSel.value = prevA;
+
+      const presetSel = document.getElementById('presetSelect');
+      const prevP = presetSel.value;
+      presetSel.innerHTML = '';
+      for (const p of presets) {
+        const opt = document.createElement('option');
+        opt.value = p.Id;
+        const tag = p.PresetSlot ? `[${p.PresetSlot}] ` : '';
+        opt.textContent = tag + (lang === 'zh' ? (p.NameZh || p.NameEn) : p.NameEn);
+        presetSel.appendChild(opt);
+      }
+      if (prevP) presetSel.value = prevP;
+
+      fillParamSelect(document.getElementById('prioParam'));
+    }
+
+    function fillParamSelect(sel) {
+      sel.innerHTML = '';
+      const def = document.createElement('option');
+      def.value = '';
+      def.textContent = t('noneParam');
+      sel.appendChild(def);
+      if (!catalog) return;
+
+      const gW = document.createElement('optgroup');
+      gW.label = lang === 'zh' ? '武器类别 (Weapon)' : 'Weapon Categories';
+      for (const w of catalog.weapons) {
+        const o = document.createElement('option');
+        o.value = w.id;
+        o.textContent = labelBi(w.en, w.zh);
+        gW.appendChild(o);
+      }
+      sel.appendChild(gW);
+
+      const gS = document.createElement('optgroup');
+      gS.label = lang === 'zh' ? '法术学派 (School)' : 'Spell Schools';
+      for (const s of catalog.schools) {
+        const o = document.createElement('option');
+        o.value = s.id;
+        o.textContent = labelBi(s.en, s.zh);
+        gS.appendChild(o);
+      }
+      sel.appendChild(gS);
+
+      const gSk = document.createElement('optgroup');
+      gSk.label = lang === 'zh' ? '技能 (Skill)' : 'Skills';
+      for (const sk of catalog.skills) {
+        const o = document.createElement('option');
+        o.value = sk.id;
+        o.textContent = labelBi(sk.en, sk.zh);
+        gSk.appendChild(o);
+      }
+      sel.appendChild(gSk);
+    }
+
+    function populateDatalists() {
+      if (!catalog) return;
+      const fillDl = (id, items) => {
+        const dl = document.getElementById(id);
+        dl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (const it of items) {
+          const opt = document.createElement('option');
+          opt.value = (it.zh && it.zh !== it.en) ? `${it.zh} (${it.en})` : it.en;
+          frag.appendChild(opt);
+        }
+        dl.appendChild(frag);
+      };
+      fillDl('dlFeats', catalog.feats);
+      fillDl('dlMythic', [...catalog.mythic, ...catalog.feats]);
+      fillDl('dlSpells', catalog.spells);
+    }
+
+    function renderAll() {
+      document.getElementById('buildName').value = lang === 'zh' ? (state.NameZh || state.NameEn) : state.NameEn;
+      document.getElementById('buildTarget').value = state.CompanionKey || 'MC';
+      document.getElementById('buildRole').value = state.Role || '';
+      if (state.Attributes && state.Attributes[0]) document.getElementById('buildMainAttr').value = state.Attributes[0];
+      renderNormalTable();
+      renderMythicTable();
+      renderExtras();
+      refreshExports();
+    }
+
+    function renderNormalTable() {
+      const tbody = document.getElementById('normalTbody');
+      tbody.innerHTML = '';
+      if (!catalog) return;
+      const normalClasses = catalog.classes.filter(c => !c.m);
+
+      for (let lv = 1; lv <= state.maxNormalLv; lv++) {
+        const step = state.NormalLevels[lv] || (state.NormalLevels[lv] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] });
+        const tr = document.createElement('tr');
+
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = `Lv.${lv}`;
+        tr.appendChild(th);
+
+        // Class cell + fill-down button
+        const tdCls = document.createElement('td');
+        const clsWrap = document.createElement('div');
+        clsWrap.className = 'cell-inline';
+        const selCls = document.createElement('select');
+        const optNone = document.createElement('option');
+        optNone.value = ''; optNone.textContent = t('noneClass');
+        selCls.appendChild(optNone);
+        for (const c of normalClasses) {
+          const o = document.createElement('option');
+          o.value = c.en;
+          o.textContent = labelBi(c.en, c.zh);
+          selCls.appendChild(o);
+        }
+        selCls.value = step.Class || '';
+        selCls.addEventListener('change', () => {
+          step.Class = selCls.value;
+          step.Archetype = '';
+          renderNormalTable();
+          refreshExports();
+        });
+        const btnFill = document.createElement('button');
+        btnFill.type = 'button';
+        btnFill.className = 'sm';
+        btnFill.textContent = t('fillDown');
+        btnFill.title = 'Fill this class down to Lv.' + state.maxNormalLv;
+        btnFill.addEventListener('click', () => {
+          if (!step.Class) return;
+          for (let k = lv + 1; k <= state.maxNormalLv; k++) {
+            state.NormalLevels[k].Class = step.Class;
+          }
+          renderNormalTable();
+          refreshExports();
+        });
+        clsWrap.appendChild(selCls);
+        clsWrap.appendChild(btnFill);
+        tdCls.appendChild(clsWrap);
+        tr.appendChild(tdCls);
+
+        // Archetype cell (filtered to selected class!)
+        const tdArch = document.createElement('td');
+        const selArch = document.createElement('select');
+        const oa0 = document.createElement('option');
+        oa0.value = ''; oa0.textContent = t('noneArch');
+        selArch.appendChild(oa0);
+        const clsObj = classByKey.get((step.Class || '').toLowerCase());
+        if (clsObj && clsObj.a) {
+          for (const a of clsObj.a) {
+            const o = document.createElement('option');
+            o.value = a.en;
+            o.textContent = labelBi(a.en, a.zh);
+            selArch.appendChild(o);
+          }
+        }
+        selArch.value = step.Archetype || '';
+        selArch.disabled = !clsObj || !clsObj.a || !clsObj.a.length;
+        selArch.addEventListener('change', () => {
+          step.Archetype = selArch.value;
+          refreshExports();
+        });
+        tdArch.appendChild(selArch);
+        tr.appendChild(tdArch);
+
+        // Stat cell
+        const tdStat = document.createElement('td');
+        const selStat = document.createElement('select');
+        selStat.style.width = '78px';
+        for (const s of ['', 'STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']) {
+          const o = document.createElement('option');
+          o.value = s; o.textContent = s || '—';
+          selStat.appendChild(o);
+        }
+        selStat.value = step.Stat || '';
+        selStat.addEventListener('change', () => { step.Stat = selStat.value; refreshExports(); });
+        tdStat.appendChild(selStat);
+        tr.appendChild(tdStat);
+
+        // Picks cell
+        const tdPicks = document.createElement('td');
+        tdPicks.appendChild(buildPicksEditor(step.Picks, 'dlFeats', t('phFeat')));
+        tr.appendChild(tdPicks);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderMythicTable() {
+      const tbody = document.getElementById('mythicTbody');
+      tbody.innerHTML = '';
+      if (!catalog) return;
+      const mythicClasses = catalog.classes.filter(c => c.m);
+
+      for (let mr = 1; mr <= 10; mr++) {
+        const step = state.MythicLevels[mr] || (state.MythicLevels[mr] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] });
+        const tr = document.createElement('tr');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = `MR.${mr}`;
+        tr.appendChild(th);
+
+        const tdCls = document.createElement('td');
+        const clsWrap = document.createElement('div');
+        clsWrap.className = 'cell-inline';
+        const selCls = document.createElement('select');
+        const o0 = document.createElement('option');
+        o0.value = ''; o0.textContent = t('noneClass');
+        selCls.appendChild(o0);
+        for (const c of mythicClasses) {
+          const o = document.createElement('option');
+          o.value = c.en;
+          o.textContent = labelBi(c.en, c.zh);
+          selCls.appendChild(o);
+        }
+        selCls.value = step.Class || '';
+        selCls.addEventListener('change', () => { step.Class = selCls.value; refreshExports(); });
+        const btnFill = document.createElement('button');
+        btnFill.type = 'button';
+        btnFill.className = 'sm';
+        btnFill.textContent = t('fillDown');
+        btnFill.addEventListener('click', () => {
+          if (!step.Class) return;
+          for (let k = mr + 1; k <= 10; k++) state.MythicLevels[k].Class = step.Class;
+          renderMythicTable();
+          refreshExports();
+        });
+        clsWrap.appendChild(selCls);
+        clsWrap.appendChild(btnFill);
+        tdCls.appendChild(clsWrap);
+        tr.appendChild(tdCls);
+
+        const tdPicks = document.createElement('td');
+        tdPicks.appendChild(buildPicksEditor(step.Picks, 'dlMythic', t('phMythic')));
+        tr.appendChild(tdPicks);
+
+        tbody.appendChild(tr);
+      }
+    }
+
+    function buildPicksEditor(picksArr, datalistId, placeholder) {
+      const box = document.createElement('div');
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+
+      const drawChips = () => {
+        chips.innerHTML = '';
+        picksArr.forEach((tok, idx) => {
+          const sp = document.createElement('span');
+          sp.className = 'chip ' + (isKnownToken(tok) ? 'ok' : 'warn');
+          const txt = document.createElement('span');
+          txt.textContent = displayToken(tok);
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.setAttribute('aria-label', 'Remove ' + tok);
+          rm.addEventListener('click', () => {
+            picksArr.splice(idx, 1);
+            drawChips();
+            refreshExports();
+          });
+          sp.appendChild(txt);
+          sp.appendChild(rm);
+          chips.appendChild(sp);
+        });
+      };
+      drawChips();
+
+      const row = document.createElement('div');
+      row.className = 'add-pick-row';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.setAttribute('list', datalistId);
+      inp.placeholder = placeholder;
+      const selP = document.createElement('select');
+      fillParamSelect(selP);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sm accent';
+      btn.textContent = '+';
+      const doAdd = () => {
+        let v = canonicalizeInputToken(inp.value);
+        if (!v) return;
+        if (selP.value && !v.includes('@')) v = `${v}@${selP.value}`;
+        if (!picksArr.includes(v)) picksArr.push(v);
+        inp.value = '';
+        selP.value = '';
+        drawChips();
+        refreshExports();
+      };
+      btn.addEventListener('click', doAdd);
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doAdd(); } });
+
+      row.appendChild(inp);
+      row.appendChild(selP);
+      row.appendChild(btn);
+      box.appendChild(chips);
+      box.appendChild(row);
+      return box;
+    }
+
+    function renderExtras() {
+      if (!catalog) return;
+      const skBox = document.getElementById('skillsContainer');
+      skBox.innerHTML = '';
+      for (const sk of catalog.skills) {
+        const idx = state.Skills.indexOf(sk.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'skill-pill' + (idx >= 0 ? ' selected' : '');
+        btn.textContent = (idx >= 0 ? `#${idx + 1} ` : '') + labelBi(sk.en, sk.zh);
+        btn.addEventListener('click', () => {
+          const i = state.Skills.indexOf(sk.id);
+          if (i >= 0) state.Skills.splice(i, 1);
+          else state.Skills.push(sk.id);
+          renderExtras();
+          refreshExports();
+        });
+        skBox.appendChild(btn);
+      }
+
+      const drawSimpleChips = (containerId, arr) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        arr.forEach((tok, idx) => {
+          const sp = document.createElement('span');
+          sp.className = 'chip ' + (isKnownToken(tok) ? 'ok' : 'warn');
+          const txt = document.createElement('span');
+          txt.textContent = displayToken(tok);
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.addEventListener('click', () => { arr.splice(idx, 1); renderExtras(); refreshExports(); });
+          sp.appendChild(txt);
+          sp.appendChild(rm);
+          el.appendChild(sp);
+        });
+      };
+      drawSimpleChips('spellsChips', state.PrioritySpells);
+      drawSimpleChips('prioChips', state.PriorityFeatures);
+    }
+
+    async function refreshExports() {
+      document.getElementById('plainTextOut').value = formatPlainText(state);
+      try {
+        const code = await encodeShareCode(state);
+        document.getElementById('shareCodeOut').value = code;
+        document.getElementById('shareLenInfo').textContent = `${code.length} chars`;
+      } catch (err) {
+        document.getElementById('shareCodeOut').value = 'Share code error: ' + err.message;
+      }
+    }
+
+    // ==================== Event Wiring ====================
+    document.getElementById('btnLangToggle').addEventListener('click', () => {
+      lang = lang === 'zh' ? 'en' : 'zh';
+      applyI18n();
+    });
+
+    for (const btn of document.querySelectorAll('.tab-btn')) {
+      btn.addEventListener('click', () => {
+        for (const b of document.querySelectorAll('.tab-btn')) b.classList.remove('active');
+        btn.classList.add('active');
+        const tab = btn.getAttribute('data-tab');
+        for (const p of ['normal', 'mythic', 'extras', 'export']) {
+          document.getElementById('panel-' + p).classList.toggle('hidden', p !== tab);
+        }
+        if (tab === 'export') refreshExports();
+      });
+    }
+
+    document.getElementById('buildName').addEventListener('input', (e) => {
+      state.NameEn = e.target.value;
+      state.NameZh = e.target.value;
+      refreshExports();
+    });
+    document.getElementById('buildTarget').addEventListener('change', (e) => { state.CompanionKey = e.target.value; refreshExports(); });
+    document.getElementById('buildRole').addEventListener('change', (e) => { state.Role = e.target.value; refreshExports(); });
+    document.getElementById('buildMainAttr').addEventListener('change', (e) => {
+      const a = e.target.value;
+      state.Attributes = [a];
+      for (let lv = 4; lv <= state.maxNormalLv; lv += 4) {
+        if (!state.NormalLevels[lv].Stat) state.NormalLevels[lv].Stat = a;
+      }
+      renderNormalTable();
+      refreshExports();
+    });
+
+    document.getElementById('btnAddNormalLv').addEventListener('click', () => {
+      if (state.maxNormalLv >= 40) return;
+      state.maxNormalLv++;
+      state.NormalLevels[state.maxNormalLv] = { Class: '', Archetype: '', Stat: '', Picks: [], Spells: [] };
+      renderNormalTable();
+      refreshExports();
+    });
+
+    document.getElementById('btnLoadPreset').addEventListener('click', () => {
+      const id = document.getElementById('presetSelect').value;
+      const found = presets.find(p => p.Id === id);
+      if (!found) return;
+      state = loadBuildProfileObject(found);
+      renderAll();
+      toast(t('loadedPreset') + (lang === 'zh' ? (found.NameZh || found.NameEn) : found.NameEn));
+    });
+
+    document.getElementById('btnNewBlank').addEventListener('click', () => {
+      state = makeBlankState();
+      renderAll();
+    });
+
+    document.getElementById('btnAddSpell').addEventListener('click', () => {
+      const inp = document.getElementById('spellInput');
+      const v = canonicalizeInputToken(inp.value);
+      if (v && !state.PrioritySpells.includes(v)) state.PrioritySpells.push(v);
+      inp.value = '';
+      renderExtras();
+      refreshExports();
+    });
+
+    document.getElementById('btnAddPrio').addEventListener('click', () => {
+      const inp = document.getElementById('prioInput');
+      const selP = document.getElementById('prioParam');
+      let v = canonicalizeInputToken(inp.value);
+      if (!v) return;
+      if (selP.value && !v.includes('@')) v = `${v}@${selP.value}`;
+      if (!state.PriorityFeatures.includes(v)) state.PriorityFeatures.push(v);
+      inp.value = '';
+      selP.value = '';
+      renderExtras();
+      refreshExports();
+    });
+
+    async function copyShareNow() {
+      const code = await encodeShareCode(state);
+      document.getElementById('shareCodeOut').value = code;
+      await navigator.clipboard.writeText(code);
+      toast(t('copiedShare'));
+    }
+    document.getElementById('btnCopyShareTop').addEventListener('click', copyShareNow);
+    document.getElementById('btnCopyShare').addEventListener('click', copyShareNow);
+    document.getElementById('btnCopyText').addEventListener('click', async () => {
+      const txt = formatPlainText(state);
+      document.getElementById('plainTextOut').value = txt;
+      await navigator.clipboard.writeText(txt);
+      toast(t('copiedText'));
+    });
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = (state.Id || 'custom_build') + '.json';
+      a.click();
+    });
+
+    // Modals
+    const dlgImport = document.getElementById('dlgImport');
+    const dlgAi = document.getElementById('dlgAi');
+    document.getElementById('btnOpenImport').addEventListener('click', () => {
+      document.getElementById('importMsg').textContent = '';
+      dlgImport.showModal();
+    });
+    document.getElementById('btnOpenAiPrompt').addEventListener('click', () => {
+      document.getElementById('aiPromptBox').value = lang === 'zh' ? AI_PROMPT_ZH : AI_PROMPT_EN;
+      dlgAi.showModal();
+    });
+    document.getElementById('btnCopyAiPrompt').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(document.getElementById('aiPromptBox').value);
+      toast(t('copiedPrompt'));
+    });
+
+    document.getElementById('btnDoImport').addEventListener('click', async () => {
+      const raw = document.getElementById('importArea').value.trim();
+      const msg = document.getElementById('importMsg');
+      if (!raw) return;
+      try {
+        if (raw.includes('ALUP1:')) {
+          state = await decodeShareCode(raw);
+        } else if (raw.startsWith('{')) {
+          state = loadBuildProfileObject(JSON.parse(raw));
+        } else {
+          state = parsePlainTextToState(raw);
+        }
+        renderAll();
+        dlgImport.close();
+        toast(t('importOk'));
+      } catch (err) {
+        msg.textContent = 'Error: ' + err.message;
+        msg.style.color = '#fca5a5';
+      }
+    });
+
+    // ==================== Bootstrap ====================
+    async function init() {
+      try {
+        const [dRes, pRes] = await Promise.all([
+          fetch('./wotr_planner_data.json'),
+          fetch('./wotr_planner_presets.json')
+        ]);
+        catalog = await dRes.json();
+        presets = await pRes.json();
+
+        for (const c of catalog.classes) {
+          classByKey.set(c.en.toLowerCase(), c);
+          if (c.zh) classByKey.set(c.zh.toLowerCase(), c);
+          if (c.g) classByKey.set(c.g.toLowerCase(), c);
+          if (c.n) classByKey.set(c.n.toLowerCase(), c);
+          enByAny.set(c.en.toLowerCase(), c.en);
+          if (c.zh) { enByAny.set(c.zh.toLowerCase(), c.en); zhByEn.set(c.en.toLowerCase(), c.zh); }
+          for (const a of (c.a || [])) {
+            archToParent.set(a.en.toLowerCase(), { cls: c, arch: a });
+            if (a.zh) archToParent.set(a.zh.toLowerCase(), { cls: c, arch: a });
+            if (a.g) archToParent.set(a.g.toLowerCase(), { cls: c, arch: a });
+            enByAny.set(a.en.toLowerCase(), a.en);
+            if (a.zh) { enByAny.set(a.zh.toLowerCase(), a.en); zhByEn.set(a.en.toLowerCase(), a.zh); }
+          }
+        }
+        for (const list of [catalog.feats, catalog.mythic, catalog.spells]) {
+          for (const item of list) {
+            enByAny.set(item.en.toLowerCase(), item.en);
+            if (item.g) enByAny.set(item.g.toLowerCase(), item.en);
+            if (item.zh) {
+              enByAny.set(item.zh.toLowerCase(), item.en);
+              if (!zhByEn.has(item.en.toLowerCase())) zhByEn.set(item.en.toLowerCase(), item.zh);
+            }
+          }
+        }
+
+        document.getElementById('dictStatus').textContent =
+          `${catalog.classes.length} Classes · ${catalog.feats.length} Feats · ${catalog.mythic.length} Mythic · ${presets.length} Presets`;
+        populateDatalists();
+        applyI18n();
+
+        // Preload first built-in companion template (Seelah Preset A) so user sees a real example immediately
+        const starter = presets.find(p => p.CompanionKey === 'Seelah' && p.PresetSlot === 'A') || presets[0];
+        if (starter) {
+          state = loadBuildProfileObject(starter);
+          document.getElementById('presetSelect').value = starter.Id;
+          renderAll();
+        }
+      } catch (err) {
+        document.getElementById('dictStatus').textContent = 'Load failed: ' + err.message;
+      }
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 
 - **Author / 作者**: Miyaz (GitHub: `April142521` / Nexus: `142521asd`)
 - **Nexus Mods / N 网发布页**: https://www.nexusmods.com/pathfinderwrathoftherighteous/mods/1328
+- **Online Visual Build Editor / 网页可视化 BD 编辑器**: https://april142521.github.io/WOTR-AutoLevelUpPro/
 - **Game Version / 适配版本**: WOTR `v2.6+` / `v2.7.0x` (Base Game + DLC1–DLC6)
 - **UI & Locale / 界面与多语言**: Full Bilingual UI (`Auto` / `中文` / `English`), 100% Blueprint GUID-indexed — works identically on every game language client.
 
@@ -36,9 +37,16 @@
   - **ToyBox "Ignore Equipment Restrictions" Immunity**: Explicitly validates all 7 `EquipmentRestriction*` components & proficiencies before equipping.
 - **1-Click Undo & Read-Only Diagnostics**: Instant lossless Undo snapshot + 1-click read-only `Builds/AutoLevelUpPro_Diagnostics.txt` export.
 
+### 3. Custom Build Import / Export & Online Visual Editor (NEW in v1.1.0!)
+- **1-Click In-Game Export**: Click **Export** on any character in the Roster (MC, companion, mercenary, or pet) to extract their exact Lv.1–20 + MR 1–10 classes, archetypes, feats, parameterized `@Weapon`/`@School` picks, attributes, skills, and known spells — automatically copies a compact **`ALUP1:` share code** to your clipboard and writes `.txt` + `.json` to `Builds/Exports/`.
+- **3-Format Auto-Detect Import (Section 5)**: Paste an **`ALUP1:` share code**, **EN or ZH plain-text build** (supports archetype-only shorthand like `Lv2: Mutation Warrior` or `Lv2: 活体解剖师`), or raw JSON from clipboard or `Builds/import.txt`.
+- **Dry-Run Preview & Fuzzy Typo Suggestions**: Verifies every class, feat, mythic pick, and spell against the 5,123 EN + 6,811 ZH GUID dictionaries and suggests close corrections for any typo before binding.
+- **Persistent Custom Bindings**: Bind imported builds to MC, any companion, mercenary, or pet — saved to `Builds/imported_builds.json` (highest priority over built-in presets, preserved across mod updates, 1-click unbind anytime).
+- **Online Visual Build Editor & AI Guide Converter**: Open [https://april142521.github.io/WOTR-AutoLevelUpPro/](https://april142521.github.io/WOTR-AutoLevelUpPro/) to load any of the 42 built-in templates or an in-game `ALUP1:` code, visually tweak any level in EN/ZH, or copy the built-in **AI Converter Prompt** to turn any YouTube/Reddit/written guide into an importable build in seconds!
+
 ### Installation
 1. Install [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21) for *Pathfinder: Wrath of the Righteous*.
-2. Download `AutoLevelUpPro_WOTR_1.0.0.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
+2. Download `AutoLevelUpPro_WOTR_1.1.0.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
 3. Launch the game and press `Ctrl + F10` to open the AutoLevelUpPro menu.
 
 ---
@@ -70,11 +78,18 @@
   - **免疫 ToyBox「无视装备限制」**：显式复核全部 7 类 `EquipmentRestriction` 组件与武器/护甲擅长。
 - **一键无损撤回（Undo）+ 只读诊断报告**：不满意一键还原所有槽位，支持一键导出 `Builds/AutoLevelUpPro_Diagnostics.txt` 排查配装。
 
+### 3. 自定义 BD 导入 / 导出与网页可视化编辑器（v1.1.0 重磅新增！）
+- **游戏内一键导出任意角色 BD**：在花名册任意角色（主角/队友/佣兵/宠物）行尾点 **`导出BD`**，自动还原其 Lv.1–20 + MR.1–10 全部职业、变体、专长、`@武器/@学派` 参数、属性、技能与法术，生成 **`ALUP1:` 分享码**一键复制到剪贴板，并保存 `.txt` + `.json` 至 `Builds/Exports/`。
+- **三格式自动识别导入（第 5 区）**：支持直接从剪贴板或 `Builds/import.txt` 导入 **`ALUP1:` 分享码**、**中英文逐级纯文本**（支持**只写变体名自动反推主职业**，如 `Lv2: 活体解剖师`、`Lv2: 猎魔游侠`，以及 `武器专攻(长弓)` 括号参数写法）和 JSON。
+- **校验预览 + 拼写模糊纠错**：内置 **5,123 英文 + 6,811 简体中文**（含 174 条社区简称）全量 GUID 词典，导入前先预览识别数与未识别项，并自动给出最接近的专长拼写建议。
+- **持久化绑定，更新不丢**：支持绑定给主角、任意剧情队友、自定义雇佣兵或宠物，保存在 `Builds/imported_builds.json`（覆盖内置预设，更新 Mod 自动保留，随时一键解绑恢复）。
+- **免安装网页可视化编辑器 + AI 攻略转换器**：直接访问 [https://april142521.github.io/WOTR-AutoLevelUpPro/](https://april142521.github.io/WOTR-AutoLevelUpPro/)（或游戏内点「打开网页可视化编辑器」），可加载全部 42 套内置模板或游戏导出的 `ALUP1:` 码可视化微调任意几级，更内置**一键复制 AI 攻略转换提示词**，把任意 B 站/贴吧/Reddit/YouTube 攻略 30 秒转成可导入 BD！
+
 ### 安装与使用
 1. 为《开拓者：正义之怒》安装 [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21)。
-2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.0.0.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
+2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.1.0.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
 3. 进入游戏后按 `Ctrl + F10` 呼出面板（顶部可切换 `Auto` / `中文` / `EN`）。
-4. `Builds/` 目录下的 `builds.json`、`gear_profiles.json`、`item_db.json` 均为外置可编辑 JSON，支持游戏内一键热重载。
+4. `Builds/` 目录下的 `builds.json`、`gear_profiles.json`、`item_db.json` 与 `imported_builds.json` 均为外置 JSON，支持游戏内一键热重载。
 
 ---
 

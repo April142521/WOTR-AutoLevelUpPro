@@ -25,15 +25,24 @@ namespace AutoLevelUpPro
         private static string _settingsPath;
         private static bool _showPcPresets = false;
         private static bool _showDualPresets = true;
+        private static bool _showCustomImport = false;
         private static bool _showAutoEquip = true;
         private static bool _showEquipLogs = true;
         private static bool _showLogs = true;
         private static Vector2 _equipLogScrollPos = Vector2.zero;
         private static Vector2 _logScrollPos = Vector2.zero;
+        private static Vector2 _importBoxScrollPos = Vector2.zero;
+        private static string _importInputText = "";
+        private static ImportPreviewResult _importPreview = null;
+        private static string _selectedImportTargetKey = "MC";
+        private static string _selectedImportTargetLabel = "MC";
+        private static string _importStatusEn = "";
+        private static string _importStatusZh = "";
         private static string _actionStatusEn = "";
         private static string _actionStatusZh = "";
         private static string _lastGuiError = "";
         private static float _lastGuiErrorLogTime = -100f;
+        private const string WebBuilderUrl = "https://april142521.github.io/WOTR-AutoLevelUpPro/";
 
         private static readonly Dictionary<string, string> CompanionNamesZh = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -333,11 +342,12 @@ namespace AutoLevelUpPro
                 if (GUILayout.Button(UiText.T("Reload Builds & Gear JSON", "热重载加点与装备 JSON"), GUILayout.ExpandWidth(false)))
                 {
                     BuildMatcher.ReloadDatabase();
+                    ImportedBuildsManager.Reload();
                     AutoEquipEngine.ReloadDatabases();
-                    _actionStatusEn = BuildMatcher.LastLoadMessage + " | " + AutoEquipEngine.LastLoadStatus;
-                    _actionStatusZh = "已重载: " + BuildMatcher.LastLoadMessage + " | " + AutoEquipEngine.LastLoadStatus;
+                    _actionStatusEn = BuildMatcher.LastLoadMessage + " | " + ImportedBuildsManager.LastStatus + " | " + AutoEquipEngine.LastLoadStatus;
+                    _actionStatusZh = "已重载: " + BuildMatcher.LastLoadMessage + " | " + ImportedBuildsManager.LastStatus + " | " + AutoEquipEngine.LastLoadStatus;
                 }
-                GUILayout.Label(" " + (BuildMatcher.LastLoadMessage ?? "") + " | " + (AutoEquipEngine.LastLoadStatus ?? ""));
+                GUILayout.Label(" " + (BuildMatcher.LastLoadMessage ?? "") + " | " + (ImportedBuildsManager.LastStatus ?? "") + " | " + (AutoEquipEngine.LastLoadStatus ?? ""));
                 GUILayout.EndHorizontal();
                 GUILayout.EndVertical();
 
@@ -476,9 +486,12 @@ namespace AutoLevelUpPro
                 GUILayout.EndHorizontal();
                 GUILayout.EndVertical();
 
-                // Section 5: Roster & One-Click Level-Up
+                // Section 5: Custom Build Import / Export & ALUP1 Share Codes
+                DrawCustomImportSection(zh, inGame, roster);
+
+                // Section 6: Roster & One-Click Level-Up
                 GUILayout.BeginVertical(GUI.skin.box);
-                GUILayout.Label(UiText.T("<b>5. Party & Bench Roster (One-Click Level-Up & Silent Respec)</b>", "<b>5. 队伍与营地花名册（一键手动升级与静默洗点）</b>"));
+                GUILayout.Label(UiText.T("<b>6. Party & Bench Roster (One-Click Level-Up, Silent Respec & Export)</b>", "<b>6. 队伍与营地花名册（一键手动升级、静默洗点与导出 BD）</b>"));
 
                 if (!inGame)
                 {
@@ -554,7 +567,10 @@ namespace AutoLevelUpPro
                             : (u.IsPet ? UiText.T("[Pet]", "[宠物]") : "");
 
                         string classSummary = BuildClassSummary(u);
-                        string presetName = matched != null ? matched.GetDisplayName(zh) : UiText.T("Class Fallback", "原职业兜底");
+                        bool isCustomOverride = (matched != null && string.Equals(matched.PresetSlot, "Custom", StringComparison.OrdinalIgnoreCase));
+                        string presetName = matched != null
+                            ? (isCustomOverride ? "<color=#66ddff>[" + UiText.T("Custom", "自定义") + "] " + matched.GetDisplayName(zh) + "</color>" : matched.GetDisplayName(zh))
+                            : UiText.T("Class Fallback", "原职业兜底");
 
                         GUILayout.BeginHorizontal();
                         GUILayout.Label(
@@ -637,6 +653,21 @@ namespace AutoLevelUpPro
                             _actionStatusZh = eqZh;
                         }
 
+                        if (GUILayout.Button(UiText.T("Export", "导出BD"), GUILayout.ExpandWidth(false)))
+                        {
+                            string sc, expPath, exEn, exZh;
+                            if (BuildImportExport.ExportUnitAndCopy(u, out sc, out expPath, out exEn, out exZh))
+                            {
+                                _actionStatusEn = exEn;
+                                _actionStatusZh = exZh;
+                            }
+                            else
+                            {
+                                _actionStatusEn = exEn;
+                                _actionStatusZh = exZh;
+                            }
+                        }
+
                         bool newEx = GUILayout.Toggle(excluded, UiText.T("Skip", "跳过"), GUILayout.ExpandWidth(false));
                         if (newEx != excluded)
                         {
@@ -648,12 +679,12 @@ namespace AutoLevelUpPro
                 }
                 GUILayout.EndVertical();
 
-                // Section 6: PF1e Smart Auto-Equip & Diagnostics
+                // Section 7: PF1e Smart Auto-Equip & Diagnostics
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.BeginHorizontal();
                 _showAutoEquip = GUILayout.Toggle(_showAutoEquip, UiText.T(
-                    "<b>6. PF1e Smart Auto-Equip Engine (Hungarian Global Optimal + Non-Stacking Descriptors)</b>",
-                    "<b>6. PF1e 一键智能分装引擎（匈牙利全局最优 + 同类加值不叠加 + 防 ASF / 睡衣 T / Bug 装备避坑）</b>"), GUILayout.ExpandWidth(false));
+                    "<b>7. PF1e Smart Auto-Equip Engine (Hungarian Global Optimal + Non-Stacking Descriptors)</b>",
+                    "<b>7. PF1e 一键智能分装引擎（匈牙利全局最优 + 同类加值不叠加 + 防 ASF / 睡衣 T / Bug 装备避坑）</b>"), GUILayout.ExpandWidth(false));
                 GUILayout.EndHorizontal();
 
                 if (_showAutoEquip)
@@ -751,12 +782,12 @@ namespace AutoLevelUpPro
                 }
                 GUILayout.EndVertical();
 
-                // Section 7: Recent Level-Up Logs (Scrollable + Exportable)
+                // Section 8: Recent Level-Up Logs (Scrollable + Exportable)
                 GUILayout.BeginVertical(GUI.skin.box);
                 GUILayout.BeginHorizontal();
                 _showLogs = GUILayout.Toggle(_showLogs, UiText.T(
-                    "<b>7. Recent Auto-Level Logs (" + LevelUpEngine.RecentLogs.Count + ")</b>",
-                    "<b>7. 最近升级日志（共 " + LevelUpEngine.RecentLogs.Count + " 条）</b>"), GUILayout.ExpandWidth(false));
+                    "<b>8. Recent Auto-Level Logs (" + LevelUpEngine.RecentLogs.Count + ")</b>",
+                    "<b>8. 最近升级日志（共 " + LevelUpEngine.RecentLogs.Count + " 条）</b>"), GUILayout.ExpandWidth(false));
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button(UiText.T("Export Full Log", "导出完整日志"), GUILayout.ExpandWidth(false)))
                 {
@@ -803,6 +834,283 @@ namespace AutoLevelUpPro
             {
                 GUILayout.EndVertical();
             }
+        }
+
+        private static void DrawCustomImportSection(bool zh, bool inGame, List<UnitEntityData> roster)
+        {
+            List<ImportedBuildBinding> bindings = ImportedBuildsManager.GetAllBindings();
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.BeginHorizontal();
+            _showCustomImport = GUILayout.Toggle(_showCustomImport, UiText.T(
+                "<b>5. Custom Build Import / Export (" + bindings.Count + " active custom build(s) — ALUP1 Share Code / EN & ZH Plain Text / JSON)</b>",
+                "<b>5. 自定义 BD 导入与导出（当前已绑定 " + bindings.Count + " 套 — 支持 ALUP1 分享码 / 中英文纯文本 / JSON）</b>"), GUILayout.ExpandWidth(false));
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button(UiText.T("Open Web Builder", "打开网页可视化编辑器"), GUILayout.ExpandWidth(false)))
+            {
+                try { Application.OpenURL(WebBuilderUrl); } catch { }
+            }
+            GUILayout.EndHorizontal();
+
+            if (_showCustomImport)
+            {
+                GUILayout.Label(UiText.T(
+                    "Paste an ALUP1:... share code, EN/ZH plain-text build (e.g. 'Lv1: Paladin | Power Attack, Weapon Focus(Scimitar)'), or JSON.\nCustom bindings override built-in presets and are saved in Builds/imported_builds.json (preserved across mod updates).",
+                    "支持粘贴 ALUP1:... 分享码、中英文逐级纯文本（例：Lv1: 圣武士 | 猛力攻击, 武器专攻(弯刀)）或 JSON。\n自定义绑定优先级高于内置预设，自动保存于 Builds/imported_builds.json（更新 Mod 不丢失）。"));
+
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(UiText.T("Paste Clipboard & Preview", "从剪贴板粘贴并校验预览"), GUILayout.ExpandWidth(false)))
+                {
+                    string clip = "";
+                    try { clip = GUIUtility.systemCopyBuffer ?? ""; } catch { }
+                    _importInputText = clip;
+                    RunImportPreview(_importInputText, zh);
+                }
+                if (GUILayout.Button(UiText.T("Load Builds/import.txt", "读取 Builds/import.txt"), GUILayout.ExpandWidth(false)))
+                {
+                    string fpath = ImportedBuildsManager.GetImportTextFilePath();
+                    if (!string.IsNullOrEmpty(fpath) && File.Exists(fpath))
+                    {
+                        try
+                        {
+                            _importInputText = File.ReadAllText(fpath, Encoding.UTF8);
+                            RunImportPreview(_importInputText, zh);
+                        }
+                        catch (Exception ex)
+                        {
+                            _importStatusEn = "Failed to read import.txt: " + ex.Message;
+                            _importStatusZh = "读取 import.txt 失败：" + ex.Message;
+                        }
+                    }
+                    else
+                    {
+                        _importStatusEn = "File not found: " + fpath + " (create it or paste directly below).";
+                        _importStatusZh = "未找到文件：" + fpath + "（可新建该文件，或直接粘贴到下方输入框）。";
+                    }
+                }
+                if (GUILayout.Button(UiText.T("Preview Box", "校验下方内容"), GUILayout.ExpandWidth(false)))
+                {
+                    RunImportPreview(_importInputText, zh);
+                }
+                if (GUILayout.Button(UiText.T("Clear", "清空"), GUILayout.ExpandWidth(false)))
+                {
+                    _importInputText = "";
+                    _importPreview = null;
+                    _importStatusEn = "";
+                    _importStatusZh = "";
+                }
+                GUILayout.EndHorizontal();
+
+                _importBoxScrollPos = GUILayout.BeginScrollView(_importBoxScrollPos, GUILayout.Height(92f));
+                _importInputText = GUILayout.TextArea(_importInputText ?? "", GUILayout.ExpandHeight(true));
+                GUILayout.EndScrollView();
+
+                if (!string.IsNullOrEmpty(_importStatusEn) || !string.IsNullOrEmpty(_importStatusZh))
+                {
+                    GUILayout.Label("<color=#88ff88>" + UiText.T(_importStatusEn, _importStatusZh) + "</color>");
+                }
+
+                // Dry-Run Preview & Target Binding UI
+                if (_importPreview != null)
+                {
+                    GUILayout.BeginVertical(GUI.skin.box);
+                    if (!_importPreview.Success)
+                    {
+                        GUILayout.Label("<color=#ff7777>" + UiText.T(_importPreview.ErrorEn, _importPreview.ErrorZh) + "</color>");
+                    }
+                    else
+                    {
+                        BuildProfile p = _importPreview.Profile;
+                        string statusColor = _importPreview.UnresolvedCount == 0 ? "#88ff88" : "#ffdd66";
+                        GUILayout.Label(string.Format(
+                            "<color={0}><b>[{1}] {2}</b> — {3} Lv, {4} MR | {5}: {6}, {7}: {8}</color>",
+                            statusColor,
+                            _importPreview.SourceFormat,
+                            p.GetDisplayName(zh),
+                            _importPreview.NormalLevelCount,
+                            _importPreview.MythicLevelCount,
+                            UiText.T("Resolved", "已识别"),
+                            _importPreview.ResolvedCount,
+                            UiText.T("Unresolved", "未识别"),
+                            _importPreview.UnresolvedCount));
+
+                        if (_importPreview.UnresolvedItems.Count > 0)
+                        {
+                            for (int uIdx = 0; uIdx < _importPreview.UnresolvedItems.Count; uIdx++)
+                            {
+                                UnresolvedTokenInfo uInfo = _importPreview.UnresolvedItems[uIdx];
+                                string sug = (uInfo.Suggestions != null && uInfo.Suggestions.Count > 0)
+                                    ? (" -> " + UiText.T("Did you mean: ", "建议修改为：") + string.Join(" / ", uInfo.Suggestions.ToArray()))
+                                    : "";
+                                GUILayout.Label("<color=#ffdd66>  [?] " + uInfo.Location + " \"" + uInfo.RawToken + "\"" + sug + "</color>");
+                            }
+                        }
+
+                        // Target Binding Picker
+                        GUILayout.Label(UiText.T(
+                            "Bind to Target (current: <b>" + _selectedImportTargetLabel + "</b>):",
+                            "选择要绑定的目标角色（当前：<b>" + _selectedImportTargetLabel + "</b>）："));
+
+                        List<KeyValuePair<string, string>> targets = BuildImportTargetOptions(zh, inGame, roster);
+                        int perRow = 7;
+                        for (int tIdx = 0; tIdx < targets.Count; tIdx += perRow)
+                        {
+                            GUILayout.BeginHorizontal();
+                            for (int j = tIdx; j < tIdx + perRow && j < targets.Count; j++)
+                            {
+                                string tk = targets[j].Key;
+                                string tl = targets[j].Value;
+                                bool sel = string.Equals(_selectedImportTargetKey, tk, StringComparison.OrdinalIgnoreCase);
+                                if (GUILayout.Button((sel ? "[*] " : "") + tl, GUILayout.ExpandWidth(false)))
+                                {
+                                    _selectedImportTargetKey = tk;
+                                    _selectedImportTargetLabel = tl;
+                                }
+                            }
+                            GUILayout.EndHorizontal();
+                        }
+
+                        GUILayout.BeginHorizontal();
+                        if (GUILayout.Button(UiText.T("Save & Bind Custom Build", "保存并绑定到所选角色"), GUILayout.ExpandWidth(false)))
+                        {
+                            ImportedBuildsManager.SetBinding(_selectedImportTargetKey, _selectedImportTargetLabel, _importPreview.Profile, _importPreview.SourceFormat);
+                            _importStatusEn = "Bound '" + _importPreview.Profile.GetDisplayName(false) + "' to [" + _selectedImportTargetLabel + "]!";
+                            _importStatusZh = "已将「" + _importPreview.Profile.GetDisplayName(true) + "」绑定到【" + _selectedImportTargetLabel + "】！可在下方花名册直接洗点升满。";
+                        }
+                        if (!string.IsNullOrEmpty(_importPreview.ShareCode))
+                        {
+                            if (GUILayout.Button(UiText.T("Copy ALUP1 Share Code", "复制 ALUP1 分享码"), GUILayout.ExpandWidth(false)))
+                            {
+                                try { GUIUtility.systemCopyBuffer = _importPreview.ShareCode; } catch { }
+                                _importStatusEn = "Copied ALUP1 share code (" + _importPreview.ShareCode.Length + " chars) to clipboard!";
+                                _importStatusZh = "已复制 ALUP1 分享码到剪贴板（" + _importPreview.ShareCode.Length + " 字符）！";
+                            }
+                        }
+                        GUILayout.EndHorizontal();
+                    }
+                    GUILayout.EndVertical();
+                }
+
+                // Active Custom Bindings List
+                if (bindings.Count > 0)
+                {
+                    GUILayout.Label(UiText.T("<b>Active Custom Build Bindings:</b>", "<b>当前生效的自定义 BD 绑定：</b>"));
+                    for (int bIdx = bindings.Count - 1; bIdx >= 0; bIdx--)
+                    {
+                        ImportedBuildBinding b = bindings[bIdx];
+                        if (b == null || b.Profile == null) continue;
+                        GUILayout.BeginHorizontal();
+                        GUILayout.Label(string.Format(
+                            "  <color=#66ddff>[{0}]</color> <b>{1}</b> ({2} Lv, {3} MR, {4}, {5})",
+                            b.TargetLabel ?? b.TargetKey,
+                            b.Profile.GetDisplayName(zh),
+                            b.Profile.NormalLevels != null ? b.Profile.NormalLevels.Count : 0,
+                            b.Profile.MythicLevels != null ? b.Profile.MythicLevels.Count : 0,
+                            b.SourceFormat ?? "Custom",
+                            b.ImportedAt ?? ""));
+                        if (GUILayout.Button(UiText.T("Copy ALUP1", "复制分享码"), GUILayout.ExpandWidth(false)))
+                        {
+                            string sc = BuildImportExport.EncodeShareCode(b.Profile);
+                            try { GUIUtility.systemCopyBuffer = sc; } catch { }
+                            _importStatusEn = "Copied ALUP1 share code for " + b.TargetLabel + " (" + sc.Length + " chars).";
+                            _importStatusZh = "已复制【" + b.TargetLabel + "】的 ALUP1 分享码（" + sc.Length + " 字符）。";
+                        }
+                        if (GUILayout.Button(UiText.T("Unbind", "解绑删除"), GUILayout.ExpandWidth(false)))
+                        {
+                            ImportedBuildsManager.RemoveBinding(b.TargetKey);
+                            _importStatusEn = "Removed custom build binding for " + b.TargetLabel + " (reverted to built-in preset).";
+                            _importStatusZh = "已解除【" + b.TargetLabel + "】的自定义绑定（已恢复内置预设）。";
+                        }
+                        GUILayout.EndHorizontal();
+                    }
+                }
+            }
+            GUILayout.EndVertical();
+        }
+
+        private static void RunImportPreview(string text, bool zh)
+        {
+            try
+            {
+                _importPreview = BuildImportExport.ParseAnyInput(text);
+            }
+            catch (Exception ex)
+            {
+                _importPreview = new ImportPreviewResult();
+                _importPreview.Success = false;
+                _importPreview.ErrorEn = "Preview exception: " + ex.Message;
+                _importPreview.ErrorZh = "校验解析异常：" + ex.Message;
+                if (ModEntry != null) ModEntry.Logger.Error("RunImportPreview error: " + ex);
+            }
+            if (_importPreview != null && _importPreview.Success)
+            {
+                if (!string.IsNullOrEmpty(_importPreview.SuggestedTargetKey))
+                {
+                    _selectedImportTargetKey = _importPreview.SuggestedTargetKey;
+                    _selectedImportTargetLabel = _selectedImportTargetKey == "MC"
+                        ? UiText.T("MC", "主角")
+                        : (_selectedImportTargetKey == "Pet:All" ? UiText.T("All Pets", "全体宠物") : GetCompanionLabel(_selectedImportTargetKey, zh));
+                }
+                _importStatusEn = "Preview ready! Confirm target below and click 'Save & Bind Custom Build'.";
+                _importStatusZh = "校验预览完成！请确认下方绑定目标后点击「保存并绑定到所选角色」。";
+            }
+            else
+            {
+                _importStatusEn = "";
+                _importStatusZh = "";
+            }
+        }
+
+        private static List<KeyValuePair<string, string>> BuildImportTargetOptions(bool zh, bool inGame, List<UnitEntityData> roster)
+        {
+            List<KeyValuePair<string, string>> list = new List<KeyValuePair<string, string>>();
+            HashSet<string> added = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            list.Add(new KeyValuePair<string, string>("MC", zh ? "主角 (MC)" : "Main Character (MC)"));
+            added.Add("MC");
+
+            string[] stdComps = new string[]
+            {
+                "Seelah", "Camellia", "Lann", "Wenduag", "Woljif", "Ember", "Nenio",
+                "Daeran", "Sosiel", "Regill", "Arueshalae", "Greybor", "Ulbrig", "Trever"
+            };
+            for (int i = 0; i < stdComps.Length; i++)
+            {
+                string ck = stdComps[i];
+                if (added.Add(ck))
+                {
+                    list.Add(new KeyValuePair<string, string>(ck, GetCompanionLabel(ck, zh)));
+                }
+            }
+
+            // Include live custom mercenaries / undead companions / specific pets from current roster
+            if (inGame && roster != null)
+            {
+                for (int i = 0; i < roster.Count; i++)
+                {
+                    UnitEntityData u = roster[i];
+                    if (u == null || LevelUpEngine.IsRealMainCharacter(u)) continue;
+                    string ck = !u.IsPet ? BuildMatcher.FindCompanionKeyForUnit(u) : null;
+                    if (!string.IsNullOrEmpty(ck))
+                    {
+                        if (added.Add(ck))
+                        {
+                            list.Add(new KeyValuePair<string, string>(ck, u.CharacterName));
+                        }
+                    }
+                    else
+                    {
+                        string uk = "Unit:" + LevelUpEngine.GetUnitIdentifierKey(u);
+                        if (added.Add(uk))
+                        {
+                            string tag = u.IsPet ? (zh ? "[宠物]" : "[Pet]") : (zh ? "[佣兵]" : "[Merc]");
+                            list.Add(new KeyValuePair<string, string>(uk, tag + u.CharacterName));
+                        }
+                    }
+                }
+            }
+
+            list.Add(new KeyValuePair<string, string>("Pet:All", zh ? "全体宠物 (默认)" : "All Pets (Default)"));
+            return list;
         }
 
         private static string BuildClassSummary(UnitEntityData u)

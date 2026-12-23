@@ -24,17 +24,24 @@ namespace AutoLevelUpPro
 
         private static string _buildsJsonPath;
         private static string _enFeatureGuidsPath;
+        private static string _zhFeatureGuidsPath;
 
         private static Dictionary<string, List<string>> _enNameToGuids =
             new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, List<string>> _zhNameToGuids =
+            new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         private static Dictionary<string, string> _guidToEnName =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        private static Dictionary<string, string> _guidToZhName =
             new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         public static void Initialize(string modPath)
         {
             _buildsJsonPath = Path.Combine(Path.Combine(modPath, "Builds"), "builds.json");
             _enFeatureGuidsPath = Path.Combine(Path.Combine(modPath, "Builds"), "en_feature_guids.json");
+            _zhFeatureGuidsPath = Path.Combine(Path.Combine(modPath, "Builds"), "zh_feature_guids.json");
             ReloadDatabase();
+            ImportedBuildsManager.Initialize(modPath);
         }
 
         public static string GetBuildsJsonPath()
@@ -45,6 +52,7 @@ namespace AutoLevelUpPro
         public static void ReloadDatabase()
         {
             LoadEnglishFeatureGuids();
+            LoadChineseFeatureGuids();
             try
             {
                 if (!string.IsNullOrEmpty(_buildsJsonPath) && File.Exists(_buildsJsonPath))
@@ -56,12 +64,13 @@ namespace AutoLevelUpPro
                         NormalizeDatabase(db);
                         Database = db;
                         LastLoadMessage = string.Format(
-                            "Loaded builds.json ({0} PC, {1} Preset A, {2} Preset B, {3} Pets, {4} EN GUIDs)",
+                            "Loaded builds.json ({0} PC, {1} Preset A, {2} Preset B, {3} Pets, {4} EN / {5} ZH GUIDs)",
                             db.PcBuilds.Count,
                             db.CompanionBuildsA.Count,
                             db.CompanionBuildsB.Count,
                             db.PetBuilds.Count,
-                            _enNameToGuids.Count);
+                            _enNameToGuids.Count,
+                            _zhNameToGuids.Count);
                         if (Main.ModEntry != null)
                         {
                             Main.ModEntry.Logger.Log(LastLoadMessage);
@@ -131,6 +140,67 @@ namespace AutoLevelUpPro
             _guidToEnName = guidMap;
         }
 
+        private static void LoadChineseFeatureGuids()
+        {
+            Dictionary<string, List<string>> nameMap = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, string> guidMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                if (!string.IsNullOrEmpty(_zhFeatureGuidsPath) && File.Exists(_zhFeatureGuidsPath))
+                {
+                    string json = File.ReadAllText(_zhFeatureGuidsPath, Encoding.UTF8);
+                    Dictionary<string, List<string>> parsed = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(json);
+                    if (parsed != null)
+                    {
+                        foreach (KeyValuePair<string, List<string>> kv in parsed)
+                        {
+                            if (string.IsNullOrEmpty(kv.Key) || kv.Value == null || kv.Value.Count == 0) continue;
+                            List<string> normGuids = new List<string>();
+                            for (int i = 0; i < kv.Value.Count; i++)
+                            {
+                                string g = NormalizeGuid(kv.Value[i]);
+                                if (!string.IsNullOrEmpty(g))
+                                {
+                                    normGuids.Add(g);
+                                    if (!guidMap.ContainsKey(g))
+                                    {
+                                        guidMap[g] = kv.Key;
+                                    }
+                                }
+                            }
+                            if (normGuids.Count > 0)
+                            {
+                                nameMap[kv.Key] = normGuids;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                if (Main.ModEntry != null)
+                {
+                    Main.ModEntry.Logger.Warning("Failed to load zh_feature_guids.json: " + ex.Message);
+                }
+            }
+            _zhNameToGuids = nameMap;
+            _guidToZhName = guidMap;
+        }
+
+        public static Dictionary<string, List<string>> GetEnNameMap() { return _enNameToGuids; }
+        public static Dictionary<string, List<string>> GetZhNameMap() { return _zhNameToGuids; }
+
+        public static string GetChineseNameByGuid(string guid)
+        {
+            if (string.IsNullOrEmpty(guid)) return null;
+            string name;
+            if (_guidToZhName.TryGetValue(NormalizeGuid(guid), out name))
+            {
+                return name;
+            }
+            return null;
+        }
+
         private static void NormalizeDatabase(BuildsDatabase db)
         {
             if (db.PcBuilds == null) db.PcBuilds = new List<BuildProfile>();
@@ -165,7 +235,7 @@ namespace AutoLevelUpPro
             foreach (KeyValuePair<string, BuildProfile> kv in db.ClassFallbacks) NormalizeProfile(kv.Value);
         }
 
-        private static void NormalizeProfile(BuildProfile p)
+        public static void NormalizeProfile(BuildProfile p)
         {
             if (p == null) return;
             if (p.UnitGuids == null) p.UnitGuids = new List<string>();
@@ -325,6 +395,13 @@ namespace AutoLevelUpPro
         {
             if (unit == null || Database == null) return null;
 
+            // 0. Custom Imported Build Override (highest priority!)
+            BuildProfile imported = ImportedBuildsManager.GetOverrideForUnit(unit);
+            if (imported != null)
+            {
+                return imported;
+            }
+
             // 1. Main Character
             if (LevelUpEngine.IsRealMainCharacter(unit))
             {
@@ -456,20 +533,46 @@ namespace AutoLevelUpPro
 
         // ==================== Class / Archetype / Stat / Skill Resolution ====================
 
+        public static SimpleBlueprint SafeTryGetBlueprint(string guid)
+        {
+            if (string.IsNullOrEmpty(guid)) return null;
+            try
+            {
+                return ResourcesLibrary.TryGetBlueprint(BlueprintGuid.Parse(NormalizeGuid(guid)));
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         public static BlueprintCharacterClass ResolveClass(string token)
         {
             if (string.IsNullOrEmpty(token)) return null;
             string t = token.Trim();
             if (IsHexGuid(t))
             {
-                return ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(NormalizeGuid(t));
+                return SafeTryGetBlueprint(t) as BlueprintCharacterClass;
             }
+            if (string.Equals(t, "MythicCompanion", StringComparison.OrdinalIgnoreCase) || t == "神话同伴") t = "Mythic Companion";
+            else if (string.Equals(t, "MythicHero", StringComparison.OrdinalIgnoreCase) || t == "神话英雄") t = "Mythic Hero";
+            else if (string.Equals(t, "GoldDragon", StringComparison.OrdinalIgnoreCase)) t = "Gold Dragon";
+            else if (string.Equals(t, "SwarmThatWalks", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Swarm-That-Walks", StringComparison.OrdinalIgnoreCase)) t = "Swarm That Walks";
+
             List<string> guids;
             if (_enNameToGuids.TryGetValue(t, out guids))
             {
                 for (int i = 0; i < guids.Count; i++)
                 {
-                    BlueprintCharacterClass c = ResourcesLibrary.TryGetBlueprint<BlueprintCharacterClass>(guids[i]);
+                    BlueprintCharacterClass c = SafeTryGetBlueprint(guids[i]) as BlueprintCharacterClass;
+                    if (c != null) return c;
+                }
+            }
+            if (_zhNameToGuids.TryGetValue(t, out guids))
+            {
+                for (int i = 0; i < guids.Count; i++)
+                {
+                    BlueprintCharacterClass c = SafeTryGetBlueprint(guids[i]) as BlueprintCharacterClass;
                     if (c != null) return c;
                 }
             }
@@ -519,9 +622,11 @@ namespace AutoLevelUpPro
             string normGuid = IsHexGuid(t) ? NormalizeGuid(t) : null;
 
             List<string> enGuids = null;
+            List<string> zhGuids = null;
             if (normGuid == null)
             {
                 _enNameToGuids.TryGetValue(t, out enGuids);
+                _zhNameToGuids.TryGetValue(t, out zhGuids);
             }
 
             foreach (BlueprintArchetype arch in cls.Archetypes)
@@ -533,6 +638,10 @@ namespace AutoLevelUpPro
                     return arch;
                 }
                 if (enGuids != null && enGuids.Contains(g))
+                {
+                    return arch;
+                }
+                if (zhGuids != null && zhGuids.Contains(g))
                 {
                     return arch;
                 }
@@ -551,24 +660,24 @@ namespace AutoLevelUpPro
             if (string.IsNullOrEmpty(token)) return false;
             string t = token.Trim();
 
-            if (string.Equals(t, "STR", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Strength", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Strength; return true; }
-            if (string.Equals(t, "DEX", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Dexterity", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Dexterity; return true; }
-            if (string.Equals(t, "CON", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Constitution", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Constitution; return true; }
-            if (string.Equals(t, "INT", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Intelligence", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Intelligence; return true; }
-            if (string.Equals(t, "WIS", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Wisdom", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Wisdom; return true; }
-            if (string.Equals(t, "CHA", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Charisma", StringComparison.OrdinalIgnoreCase)) { stat = StatType.Charisma; return true; }
+            if (string.Equals(t, "STR", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Strength", StringComparison.OrdinalIgnoreCase) || t == "力量" || t == "力") { stat = StatType.Strength; return true; }
+            if (string.Equals(t, "DEX", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Dexterity", StringComparison.OrdinalIgnoreCase) || t == "敏捷" || t == "敏") { stat = StatType.Dexterity; return true; }
+            if (string.Equals(t, "CON", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Constitution", StringComparison.OrdinalIgnoreCase) || t == "体质" || t == "体") { stat = StatType.Constitution; return true; }
+            if (string.Equals(t, "INT", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Intelligence", StringComparison.OrdinalIgnoreCase) || t == "智力" || t == "智") { stat = StatType.Intelligence; return true; }
+            if (string.Equals(t, "WIS", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Wisdom", StringComparison.OrdinalIgnoreCase) || t == "感知" || t == "感") { stat = StatType.Wisdom; return true; }
+            if (string.Equals(t, "CHA", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Charisma", StringComparison.OrdinalIgnoreCase) || t == "魅力" || t == "魅") { stat = StatType.Charisma; return true; }
 
-            if (string.Equals(t, "Athletics", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillAthletics", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillAthletics; return true; }
-            if (string.Equals(t, "Mobility", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillMobility", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillMobility; return true; }
-            if (string.Equals(t, "Trickery", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Thievery", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillThievery", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillThievery; return true; }
-            if (string.Equals(t, "Stealth", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillStealth", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillStealth; return true; }
-            if (string.Equals(t, "Arcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "KnowledgeArcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Knowledge: Arcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillKnowledgeArcana", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillKnowledgeArcana; return true; }
-            if (string.Equals(t, "World", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "KnowledgeWorld", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Knowledge: World", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillKnowledgeWorld", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillKnowledgeWorld; return true; }
-            if (string.Equals(t, "Nature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "LoreNature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Lore: Nature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillLoreNature", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillLoreNature; return true; }
-            if (string.Equals(t, "Religion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "LoreReligion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Lore: Religion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillLoreReligion", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillLoreReligion; return true; }
-            if (string.Equals(t, "Perception", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillPerception", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillPerception; return true; }
-            if (string.Equals(t, "Persuasion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillPersuasion", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillPersuasion; return true; }
-            if (string.Equals(t, "UMD", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "UseMagicDevice", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Use Magic Device", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillUseMagicDevice", StringComparison.OrdinalIgnoreCase)) { stat = StatType.SkillUseMagicDevice; return true; }
+            if (string.Equals(t, "Athletics", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillAthletics", StringComparison.OrdinalIgnoreCase) || t == "运动") { stat = StatType.SkillAthletics; return true; }
+            if (string.Equals(t, "Mobility", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillMobility", StringComparison.OrdinalIgnoreCase) || t == "灵巧" || t == "机动") { stat = StatType.SkillMobility; return true; }
+            if (string.Equals(t, "Trickery", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Thievery", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillThievery", StringComparison.OrdinalIgnoreCase) || t == "巧手" || t == "诡计") { stat = StatType.SkillThievery; return true; }
+            if (string.Equals(t, "Stealth", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillStealth", StringComparison.OrdinalIgnoreCase) || t == "隐匿" || t == "潜行") { stat = StatType.SkillStealth; return true; }
+            if (string.Equals(t, "Arcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "KnowledgeArcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Knowledge: Arcana", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillKnowledgeArcana", StringComparison.OrdinalIgnoreCase) || t == "奥秘" || t == "知识：奥秘" || t == "知识:奥秘" || t == "知识奥秘") { stat = StatType.SkillKnowledgeArcana; return true; }
+            if (string.Equals(t, "World", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "KnowledgeWorld", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Knowledge: World", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillKnowledgeWorld", StringComparison.OrdinalIgnoreCase) || t == "世界" || t == "知识：世界" || t == "知识:世界" || t == "知识世界") { stat = StatType.SkillKnowledgeWorld; return true; }
+            if (string.Equals(t, "Nature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "LoreNature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Lore: Nature", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillLoreNature", StringComparison.OrdinalIgnoreCase) || t == "自然" || t == "学识：自然" || t == "学识:自然" || t == "学识自然") { stat = StatType.SkillLoreNature; return true; }
+            if (string.Equals(t, "Religion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "LoreReligion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Lore: Religion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillLoreReligion", StringComparison.OrdinalIgnoreCase) || t == "宗教" || t == "学识：宗教" || t == "学识:宗教" || t == "学识宗教") { stat = StatType.SkillLoreReligion; return true; }
+            if (string.Equals(t, "Perception", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillPerception", StringComparison.OrdinalIgnoreCase) || t == "察觉") { stat = StatType.SkillPerception; return true; }
+            if (string.Equals(t, "Persuasion", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillPersuasion", StringComparison.OrdinalIgnoreCase) || t == "交涉" || t == "说服" || t == "游说") { stat = StatType.SkillPersuasion; return true; }
+            if (string.Equals(t, "UMD", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "UseMagicDevice", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "Use Magic Device", StringComparison.OrdinalIgnoreCase) || string.Equals(t, "SkillUseMagicDevice", StringComparison.OrdinalIgnoreCase) || t == "使用魔法装置" || t == "魔装") { stat = StatType.SkillUseMagicDevice; return true; }
 
             try
             {
@@ -790,7 +899,7 @@ namespace AutoLevelUpPro
             {
                 try
                 {
-                    BlueprintFeatureSelection bp = ResourcesLibrary.TryGetBlueprint<BlueprintFeatureSelection>(g);
+                    BlueprintFeatureSelection bp = SafeTryGetBlueprint(g) as BlueprintFeatureSelection;
                     if (bp != null)
                     {
                         return true;
@@ -1068,21 +1177,40 @@ namespace AutoLevelUpPro
             return null;
         }
 
-        private static HashSet<string> ResolveTokenToGuids(string token)
+        public static HashSet<string> ResolveTokenToGuids(string token)
         {
             HashSet<string> guids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (string.IsNullOrEmpty(token)) return guids;
-            if (IsHexGuid(token))
+            string t = token.Trim();
+            if (IsHexGuid(t))
             {
-                guids.Add(NormalizeGuid(token));
+                guids.Add(NormalizeGuid(t));
                 return guids;
             }
             List<string> mapped;
-            if (_enNameToGuids.TryGetValue(token, out mapped))
+            if (_enNameToGuids.TryGetValue(t, out mapped))
+            {
+                for (int i = 0; i < mapped.Count; i++) guids.Add(mapped[i]);
+            }
+            if (_zhNameToGuids.TryGetValue(t, out mapped))
             {
                 for (int i = 0; i < mapped.Count; i++) guids.Add(mapped[i]);
             }
             return guids;
+        }
+
+        public static bool TryResolveParamAlias(string rawParam, out string canonicalParam)
+        {
+            canonicalParam = rawParam;
+            if (string.IsNullOrEmpty(rawParam)) return false;
+            string p = rawParam.Trim();
+            string mapped;
+            if (BuildImportExport.TryMapParamAlias(p, out mapped))
+            {
+                canonicalParam = mapped;
+                return true;
+            }
+            return false;
         }
 
         private static bool MatchesFeatureBlueprint(BlueprintFeature feat, string rawToken, HashSet<string> targetGuids)
@@ -1109,6 +1237,11 @@ namespace AutoLevelUpPro
         {
             if (param == null || param.IsEmpty || string.IsNullOrEmpty(paramToken)) return false;
             string p = paramToken.Trim();
+            string mappedAlias;
+            if (BuildImportExport.TryMapParamAlias(p, out mappedAlias))
+            {
+                p = mappedAlias;
+            }
 
             if (param.WeaponCategory.HasValue)
             {

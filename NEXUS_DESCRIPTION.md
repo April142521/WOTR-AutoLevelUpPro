@@ -3,7 +3,7 @@
 > Ready to copy-paste directly into Nexus Mods (`142521asd`).
 > Cover image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_cover_1920x1080.jpg`
 > Banner image: `d:\gemini\media\autoleveluppro-pathfinder\wotr_banner_1300x372.jpg`
-> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.0.0.zip`
+> Upload archive: `d:\gemini\mods\pathfinder-wotr\archives\AutoLevelUpPro_WOTR_1.1.0.zip`
 
 ---
 
@@ -30,6 +30,7 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
 [*][b]Zero-Respec Dual Companion Presets (A / B Switchable per Companion)[/b] — strictly respects every companion's starting levels & feats!
 [*][b]WOTR's First PF1e Global Smart Auto-Equip Engine[/b] — Hungarian (Kuhn-Munkres) optimal assignment across all 12 accessory slots + weapons + shields + armor + pet barding, with full [b]ModifierDescriptor non-stacking marginal gain[/b], [b]ASF hard gate[/b], [b]Unarmored Defense vs. Armor Focus protection[/b], [b]known bug-item avoidance[/b], and [b]1-Click Lossless Undo[/b]!
 [*][b]Silent Respec Mode[/b] — respec single or all companions (skipping MC) back to base level [i]without[/i] opening the Level-Up UI popup, keeping 100% of XP and Mythic XP (compatible with Hilor & ToyBox).
+[*][b][NEW in v1.1.0] Custom Build Import / Export & Online Visual Editor[/b] — 1-click export any character to a compact [code]ALUP1:[/code] share code, import [code]ALUP1:[/code] / EN & ZH plain text / JSON with fuzzy typo suggestions, or tweak any of the 42 built-in templates in our [url=https://april142521.github.io/WOTR-AutoLevelUpPro/]Free Online Visual Build Editor[/url] (includes 1-click AI Guide Converter prompt)!
 [/list]
 
 [line]
@@ -67,7 +68,7 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
 [size=4][b]Installation & Usage[/b][/size]
 [list=1]
 [*]Install [url=https://www.nexusmods.com/site/mods/21]Unity Mod Manager (UMM)[/url] for Pathfinder: Wrath of the Righteous.
-[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.0.0.zip[/code] into UMM's [b]Mods[/b] tab.
+[*]Drag & drop [code]AutoLevelUpPro_WOTR_1.1.0.zip[/code] into UMM's [b]Mods[/b] tab.
 [*]Launch the game and press [b]Ctrl + F10[/b] to open the AutoLevelUpPro menu (auto-detects English / 简体中文, or switch manually at the top right).
 [*]All build & gear JSON files in [code]Builds/[/code] are human-editable and hot-reloadable in-game!
 [/list]
@@ -88,5 +89,6 @@ Managing 14+ companions, 4 Lich undead companions, Queen Galfrey, Animal Compani
 [list]
 [*]Build inspirations: [b]cRPG Bro[/b] (Preset A Classic & Lich/MC builds) & [b]aaathl[/b] (Preset B DLC6 Unfair builds, PF1e stacking & bug lists).
 [*]Open Source on GitHub: [url=https://github.com/April142521/WOTR-AutoLevelUpPro]https://github.com/April142521/WOTR-AutoLevelUpPro[/url]
+[*]Online Visual Build Editor: [url=https://april142521.github.io/WOTR-AutoLevelUpPro/]https://april142521.github.io/WOTR-AutoLevelUpPro/[/url]
 [/list]
 ```

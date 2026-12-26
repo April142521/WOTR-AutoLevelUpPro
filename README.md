@@ -47,7 +47,7 @@
 
 ### Installation
 1. Install [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21) for *Pathfinder: Wrath of the Righteous*.
-2. Download `AutoLevelUpPro_WOTR_1.1.2.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
+2. Download `AutoLevelUpPro_WOTR_1.1.3.zip` from [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) and drop it into UMM's **Mods** tab.
 3. Launch the game and press `Ctrl + F10` to open the AutoLevelUpPro menu.
 
 ---
@@ -89,7 +89,7 @@
 
 ### 安装与使用
 1. 为《开拓者：正义之怒》安装 [Unity Mod Manager (UMM)](https://www.nexusmods.com/site/mods/21)。
-2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.1.2.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
+2. 前往 [Releases](https://github.com/April142521/WOTR-AutoLevelUpPro/releases) 下载 `AutoLevelUpPro_WOTR_1.1.3.zip`，直接拖入 UMM 的 **Mods** 标签页安装。
 3. 进入游戏后按 `Ctrl + F10` 呼出面板（顶部可切换 `Auto` / `中文` / `EN`）。
 4. `Builds/` 目录下的 `builds.json`、`gear_profiles.json`、`item_db.json` 与 `imported_builds.json` 均为外置 JSON，支持游戏内一键热重载。
 
